@@ -73,7 +73,7 @@ export default function AProposPage() {
       <div className="min-w-0">
         <p className={`font-extrabold text-[#14213d] ${big ? 'text-lg' : ''}`}>{String(m.name)}</p>
         <p className="text-sm font-semibold text-[#c8102e]">{String(m.role)}</p>
-        {m.bio && <p className="mt-1 text-xs leading-relaxed text-slate-500">{String(m.bio)}</p>}
+        {Boolean(m.bio) && <p className="mt-1 text-xs leading-relaxed text-slate-500">{String(m.bio)}</p>}
       </div>
     </article>
   )

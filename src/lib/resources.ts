@@ -10,7 +10,7 @@ export type ResourceDef = {
   permission: string
   searchFields: string[]
   filters?: Record<string, 'string' | 'number'>
-  defaultOrder: Record<string, 'asc' | 'desc'>
+  defaultOrder: Array<Record<string, 'asc' | 'desc'>>
   create?: z.ZodTypeAny
   update?: z.ZodTypeAny
 }

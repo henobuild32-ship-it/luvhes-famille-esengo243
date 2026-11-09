@@ -65,7 +65,7 @@ export default function ActivitesPage() {
                         <span className="flex items-center gap-1.5 text-[#c8102e]">
                           <CalendarDays className="h-4 w-4" /> {formatDate(String(a.date))}
                         </span>
-                        {a.location && (
+                        {Boolean(a.location) && (
                           <span className="flex items-center gap-1.5 text-[#1e4fa3]">
                             <MapPin className="h-4 w-4" /> {String(a.location)}
                           </span>
@@ -73,13 +73,13 @@ export default function ActivitesPage() {
                       </div>
                       <h2 className="mt-3 text-xl font-black text-[#14213d]">{String(a.title)}</h2>
                       <p className="mt-2 leading-relaxed text-slate-700">{String(a.summary)}</p>
-                      {a.people && (
+                      {Boolean(a.people) && (
                         <p className="mt-3 flex items-start gap-2 text-sm text-slate-600">
                           <Users2 className="mt-0.5 h-4 w-4 shrink-0 text-[#b98200]" />
                           <span><strong className="text-[#14213d]">Personnes concernées :</strong> {String(a.people)}</span>
                         </p>
                       )}
-                      {a.results && (
+                      {Boolean(a.results) && (
                         <p className="mt-2 flex items-start gap-2 text-sm text-slate-600">
                           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
                           <span><strong className="text-[#14213d]">Résultats obtenus :</strong> {String(a.results)}</span>

@@ -166,7 +166,7 @@ export default function ActualitesPage() {
                 <DialogTitle className="text-left text-xl font-black text-[#14213d]">
                   {String(selected.title)}
                 </DialogTitle>
-                {selected.excerpt && (
+                {Boolean(selected.excerpt) && (
                   <DialogDescription className="text-left">{String(selected.excerpt)}</DialogDescription>
                 )}
               </DialogHeader>

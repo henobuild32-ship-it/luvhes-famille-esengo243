@@ -274,80 +274,12 @@ const ACTIVITIES = [
 ]
 
 // ------------------------------------------------------------
-// Partenaires : types variés (noms génériques réalistes,
-// modifiables depuis l'administration).
+// NOTE : les PARTENAIRES et les PUBLICATIONS ne sont pas pré-remplis.
+// La liste des partenaires reste vide pour le moment et les
+// publications (« Dernières publications » de l'accueil) sont
+// rédigées et publiées par l'administration depuis l'interface
+// d'administration — aucun contenu fictif n'est injecté ici.
 // ------------------------------------------------------------
-const PARTNERS = [
-  {
-    name: 'Division Provinciale en charge des Affaires Sociales',
-    description: 'Appui institutionnel, agrément et accompagnement des actions sociales en faveur des familles vulnérables.',
-    type: 'INSTITUTIONNEL',
-    order: 1,
-  },
-  {
-    name: 'Autorité locale du quartier',
-    description: 'Collaboration communautaire : mobilisation des populations, identification des ménages vulnérables, sécurité des activités.',
-    type: 'INSTITUTIONNEL',
-    order: 2,
-  },
-  {
-    name: 'Centre de santé du quartier',
-    description: 'Partenariat technique pour les campagnes de santé communautaire, l’orientation des malades et les dons de médicaments essentiels.',
-    type: 'TECHNIQUE',
-    order: 3,
-  },
-  {
-    name: 'Écoles partenaires du quartier',
-    description: 'Accompagnement scolaire des orphelins et enfants vulnérables : facilités de scolarisation et suivi des apprenants.',
-    type: 'TECHNIQUE',
-    order: 4,
-  },
-  {
-    name: 'Coopérative maraîchère locale',
-    description: 'Expertise agricole partagée : formation au maraîchage familial, semences et appui à la commercialisation des récoltes.',
-    type: 'TECHNIQUE',
-    order: 5,
-  },
-  {
-    name: 'Membres bienfaiteurs & diaspora',
-    description: 'Réseau de donateurs individuels et de la diaspora qui finance une partie des kits scolaires et des distributions alimentaires.',
-    type: 'FINANCIER',
-    order: 6,
-  },
-]
-
-// ------------------------------------------------------------
-// Publications : actualités et communiqués d'exemple.
-// ------------------------------------------------------------
-const PUBLICATIONS = [
-  {
-    title: 'La foire communautaire de promotion de l’agriculture familiale a tenu ses promesses',
-    type: 'ACTUALITE',
-    excerpt: 'Sous chapiteau, producteurs et familles ont échangé autour des récoltes locales : légumes, tubercules et savoir-faire paysans.',
-    content:
-      'L’ONGD LUVHES FAMILLE ESENGO a organisé une foire communautaire dédiée à la promotion de l’agriculture familiale. Sous chapiteau, les familles paysannes ont exposé leurs récoltes : légumes feuilles, patates douces, manioc et autres tubercules.\n\nCette journée a permis de créer des liens directs entre producteurs et consommateurs, de valoriser le savoir-faire local et de sensibiliser les participants à l’importance d’une alimentation locale et nutritive.\n\nNous remercions toutes les familles, les bénévoles et les partenaires qui ont rendu cette rencontre possible. Rendez-vous à la prochaine édition !',
-    images: JSON.stringify(['/images/terrain/agriculture-familiale.png']),
-    documents: '[]',
-  },
-  {
-    title: 'Communiqué : appel aux volontaires pour les visites à domicile',
-    type: 'COMMUNIQUE',
-    excerpt: 'L’organisation recherche des bénévoles pour renforcer son programme de visites aux personnes âgées et vulnérables.',
-    content:
-      'Dans le cadre de son programme de visites à domicile, l’ONGD LUVHES FAMILLE ESENGO lance un appel aux volontaires. Les personnes intéressées peuvent s’inscrire via la rubrique « Devenir bénévole » de ce site ou nous écrire directement sur WhatsApp.\n\nProfil recherché : toute personne disposant d’un peu de temps, d’une grande capacité d’écoute et du désir de servir les plus vulnérables. Les visites se font en équipe, à des jours convenus ensemble.',
-    images: '[]',
-    documents: '[]',
-  },
-  {
-    title: 'Témoignage : « Grâce aux kits scolaires, mes enfants sont retournés à l’école »',
-    type: 'TEMOIGNAGE',
-    excerpt: 'Une maman d’accueil d’orphelins raconte l’impact de l’appui scolaire reçu par sa famille.',
-    content:
-      '« Quand l’organisation nous a apporté les kits scolaires, je n’arrivais pas à croire que mes enfants pourraient retourner à l’école cette année. Nous avons reçu les cartables, les cahiers, les uniformes. Depuis, les enfants suivent les cours avec courage. »\n\nCe témoignage recueilli lors d’une visite à domicile illustre l’impact concret du soutien scolaire : chaque kit offert, c’est une année d’école sauvée pour un enfant vulnérable.',
-    images: '[]',
-    documents: '[]',
-  },
-]
 
 const GALLERY = [
   {
@@ -467,25 +399,10 @@ async function main() {
     }
   }
 
-  // 7. Partenaires
-  for (const p of PARTNERS) {
-    const found = await db.partner.findFirst({ where: { name: p.name } })
-    if (!found) {
-      await db.partner.create({ data: { ...p, published: true } })
-      console.log(`  ✔ Partenaire (${p.type}) : ${p.name}`)
-    }
-  }
+  // 7. Partenaires & publications : volontairement laissés vides
+  //    (aucune donnée fictive — l'administration les créera elle-même).
 
-  // 8. Publications (actualités, communiqués, témoignages)
-  for (const p of PUBLICATIONS) {
-    const found = await db.publication.findFirst({ where: { title: p.title } })
-    if (!found) {
-      await db.publication.create({ data: { ...p, published: true } })
-      console.log(`  ✔ Publication (${p.type}) : ${p.title}`)
-    }
-  }
-
-  // 9. Galerie : les photographies réelles du terrain
+  // 8. Galerie : les photographies réelles du terrain
   for (const g of GALLERY) {
     const found = await db.galleryItem.findFirst({ where: { url: g.url } })
     if (!found) {

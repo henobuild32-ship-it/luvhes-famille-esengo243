@@ -22,6 +22,7 @@ type AdminStats = {
   verifiedByCurrency: Record<string, number>
   beneficiariesByCategory: Record<string, number>
   volunteersByStatus: Record<string, number>
+  donationsByStatus?: Record<string, number>
 }
 
 const REPORTS = [

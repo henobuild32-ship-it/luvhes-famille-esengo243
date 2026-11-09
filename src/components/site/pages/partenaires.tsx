@@ -1,26 +1,21 @@
 'use client'
 
 // ============================================================
-// PAGE PARTENAIRES (institutionnels, techniques, financiers)
-// + Formulaire « Devenir partenaire de LUVHES FAMILLE ESENGO »
-//   envoyé directement par WhatsApp.
+// PAGE PARTENAIRES
+// La liste des partenaires n'est pas affichée pour le moment
+// (vide, sans contenu fictif). La page propose directement le
+// formulaire « Devenir partenaire de LUVHES FAMILLE ESENGO »,
+// envoyé par WhatsApp au numéro officiel de l'organisation.
 // ============================================================
 import { useState } from 'react'
-import { Building2, Globe, Wrench, Landmark, Network, Loader2, CheckCircle2, Send, Handshake } from 'lucide-react'
+import { Loader2, CheckCircle2, Send, Handshake, HeartHandshake } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { PageHero, EmptyState, ListSkeleton } from '@/components/site/ui'
-import { usePublicData } from '@/lib/client'
+import { PageHero } from '@/components/site/ui'
 import { SITE, waMessageLink } from '@/lib/site'
-
-const TYPES: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; className: string }> = {
-  INSTITUTIONNEL: { label: 'Partenaire institutionnel', icon: Landmark, className: 'bg-blue-50 text-[#1e4fa3] ring-blue-200' },
-  TECHNIQUE: { label: 'Partenaire technique', icon: Wrench, className: 'bg-amber-50 text-[#b98200] ring-amber-200' },
-  FINANCIER: { label: 'Partenaire financier', icon: Network, className: 'bg-green-50 text-green-700 ring-green-200' },
-}
 
 const PARTNERSHIP_TYPES = [
   { value: 'Institutionnel', label: 'Partenariat institutionnel' },
@@ -30,12 +25,6 @@ const PARTNERSHIP_TYPES = [
 ]
 
 export default function PartenairesPage() {
-  const { data, isLoading } = usePublicData('partners')
-  const items = data?.items || []
-  const groups = ['INSTITUTIONNEL', 'TECHNIQUE', 'FINANCIER'].filter((t) =>
-    items.some((p) => String(p.type) === t),
-  )
-
   const [type, setType] = useState('Institutionnel')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
@@ -96,89 +85,13 @@ export default function PartenairesPage() {
     <>
       <PageHero
         badge="Partenariats"
-        title="Nos partenaires"
-        subtitle="Des organisations qui croient à la même chose que nous : les familles congolaises méritent l’espoir et le développement."
+        title="Devenir partenaire de LUVHES FAMILLE ESENGO"
+        subtitle="Vous êtes une institution, une ONG, une entreprise ou un particulier qui souhaite accompagner les familles congolaises ? Construisons ensemble un partenariat utile et transparent."
         image="/images/terrain/foire-communautaire.jpg"
       />
 
-      <section className="bg-white py-14 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          {isLoading ? (
-            <ListSkeleton count={6} />
-          ) : items.length === 0 ? (
-            <EmptyState
-              icon={<Building2 className="h-7 w-7" />}
-              title="Partenaires à venir"
-              description="La liste de nos partenaires institutionnels, techniques et financiers sera publiée prochainement."
-            />
-          ) : (
-            <div className="space-y-12">
-              {groups.map((type) => {
-                const meta = TYPES[type]
-                const list = items.filter((p) => String(p.type) === type)
-                return (
-                  <div key={type}>
-                    <h2 className="flex items-center gap-2 text-lg font-black text-[#14213d]">
-                      <meta.icon className="h-5 w-5 text-[#c8102e]" />
-                      {meta.label}s
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-500">
-                        {list.length}
-                      </span>
-                    </h2>
-                    <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                      {list.map((p) => (
-                        <article
-                          key={String(p.id)}
-                          className="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 card-lift"
-                        >
-                          <div className="flex items-center gap-3">
-                            {p.logo ? (
-                              <img
-                                src={String(p.logo)}
-                                alt={`Logo ${String(p.name)}`}
-                                loading="lazy"
-                                className="h-12 w-12 rounded-xl object-contain ring-1 ring-slate-100"
-                              />
-                            ) : (
-                              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-[#14213d]">
-                                <Building2 className="h-6 w-6" />
-                              </div>
-                            )}
-                            <div className="min-w-0">
-                              <h3 className="truncate font-extrabold text-[#14213d]">{String(p.name)}</h3>
-                              <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ring-1 ${meta.className}`}>
-                                {meta.label}
-                              </span>
-                            </div>
-                          </div>
-                          {p.description && (
-                            <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">
-                              {String(p.description)}
-                            </p>
-                          )}
-                          {p.website && (
-                            <a
-                              href={String(p.website)}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#1e4fa3] hover:underline"
-                            >
-                              <Globe className="h-4 w-4" /> Site web
-                            </a>
-                          )}
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-
       {/* ------- Devenir partenaire : formulaire envoyé par WhatsApp ------- */}
-      <section id="devenir-partenaire" className="bg-slate-50 py-14 sm:py-20" aria-label="Devenir partenaire">
+      <section id="devenir-partenaire" className="bg-white py-14 sm:py-20" aria-label="Devenir partenaire">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="text-center">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#c8102e]/10 px-4 py-1.5 text-sm font-bold text-[#c8102e]">
@@ -289,6 +202,20 @@ export default function PartenairesPage() {
               </p>
             </form>
           )}
+        </div>
+      </section>
+
+      {/* ------- Encouragement (sans liste de partenaires) ------- */}
+      <section className="relative overflow-hidden py-14 sm:py-20" style={{ background: 'var(--luvhes-gradient-navy)' }} aria-label="Appel aux partenaires">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 text-center">
+          <HeartHandshake className="mx-auto h-12 w-12 text-amber-300 anim-float" />
+          <h2 className="mt-6 text-2xl sm:text-3xl font-black text-white leading-tight">
+            Ensemble, l’espoir grandit plus vite
+          </h2>
+          <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-300">
+            Chaque partenariat — institutionnel, technique ou financier — se traduit directement
+            sur le terrain : enfants scolarisés, familles nourries, femmes autonomes.
+          </p>
         </div>
       </section>
     </>

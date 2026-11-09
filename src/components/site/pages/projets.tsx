@@ -8,7 +8,6 @@ import { MapPin, CalendarRange, Wallet, Target, Handshake, X, Search } from 'luc
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Progress } from '@/components/ui/progress'
 import { PageHero, ListSkeleton, EmptyState, StatusBadge } from '@/components/site/ui'
 import { usePublicData, parseMedia } from '@/lib/client'
 import { formatDate } from '@/lib/site'
@@ -58,7 +57,7 @@ export default function ProjetsPage() {
       <PageHero
         badge="Projets"
         title="Nos projets"
-        subtitle="Chaque projet répond à un besoin identifié avec les communautés : voici leur état d’avancement, leurs partenaires et leurs objectifs."
+        subtitle="Chaque projet répond à un besoin identifié avec les communautés : voici leurs objectifs, leurs partenaires et leurs résultats."
         image="/images/terrain/foire-communautaire.jpg"
       />
 
@@ -146,7 +145,7 @@ export default function ProjetsPage() {
                     <div className="flex flex-1 flex-col p-5">
                       <div className="flex items-center justify-between gap-2">
                         <StatusBadge status={String(p.status)} />
-                        {p.category && (
+                        {Boolean(p.category) && (
                           <span className="truncate text-xs font-semibold text-slate-400">{String(p.category)}</span>
                         )}
                       </div>
@@ -154,19 +153,10 @@ export default function ProjetsPage() {
                       <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 line-clamp-3">
                         {String(p.description)}
                       </p>
-                      {p.location && (
+                      {Boolean(p.location) && (
                         <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                           <MapPin className="h-3.5 w-3.5 text-[#c8102e]" /> {String(p.location)}
                         </p>
-                      )}
-                      {typeof p.progress === 'number' && (
-                        <div className="mt-3">
-                          <div className="flex justify-between text-xs font-bold text-slate-500">
-                            <span>Avancement</span>
-                            <span>{p.progress}%</span>
-                          </div>
-                          <Progress value={Number(p.progress)} className="mt-1.5 h-2" />
-                        </div>
                       )}
                     </div>
                   </article>
@@ -185,7 +175,7 @@ export default function ProjetsPage() {
               <DialogHeader>
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={String(selected.status)} />
-                  {selected.category && (
+                  {Boolean(selected.category) && (
                     <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">
                       {String(selected.category)}
                     </span>
@@ -215,7 +205,7 @@ export default function ProjetsPage() {
               <div className="space-y-4 text-sm leading-relaxed text-slate-700">
                 <p className="whitespace-pre-line">{String(selected.description)}</p>
 
-                {selected.objectives && (
+                {Boolean(selected.objectives) && (
                   <div>
                     <p className="flex items-center gap-2 font-extrabold text-[#14213d]">
                       <Target className="h-4 w-4 text-[#c8102e]" /> Objectifs
@@ -225,13 +215,13 @@ export default function ProjetsPage() {
                 )}
 
                 <div className="grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
-                  {selected.startDate && (
+                  {Boolean(selected.startDate) && (
                     <p className="flex items-center gap-2 text-slate-600">
                       <CalendarRange className="h-4 w-4 text-[#1e4fa3]" />
                       Lancé le {formatDate(String(selected.startDate))}
                     </p>
                   )}
-                  {selected.endDate && (
+                  {Boolean(selected.endDate) && (
                     <p className="flex items-center gap-2 text-slate-600">
                       <CalendarRange className="h-4 w-4 text-[#1e4fa3]" />
                       Clôture prévue : {formatDate(String(selected.endDate))}
@@ -240,23 +230,16 @@ export default function ProjetsPage() {
                   {selected.budget !== null && selected.budget !== undefined && String(selected.budget) !== '' && (
                     <p className="flex items-center gap-2 text-slate-600">
                       <Wallet className="h-4 w-4 text-[#b98200]" />
-                      Budget : {Number(selected.budget).toLocaleString('fr-FR')} {selected.currency || 'USD'}
+                      Budget : {Number(selected.budget).toLocaleString('fr-FR')} {String(selected.currency || 'USD')}
                     </p>
                   )}
-                  {selected.partners && (
+                  {Boolean(selected.partners) && (
                     <p className="flex items-start gap-2 text-slate-600">
                       <Handshake className="mt-0.5 h-4 w-4 shrink-0 text-[#0f766e]" />
                       Partenaires : {String(selected.partners)}
                     </p>
                   )}
                 </div>
-
-                {typeof selected.progress === 'number' && (
-                  <div>
-                    <p className="mb-1.5 font-extrabold text-[#14213d]">Niveau d’avancement : {selected.progress}%</p>
-                    <Progress value={Number(selected.progress)} className="h-2.5" />
-                  </div>
-                )}
               </div>
             </>
           )}

@@ -6,7 +6,7 @@
 import { ArrowRight, HeartHandshake, Users2, HandHeart, Megaphone, Camera, GraduationCap, HeartPulse, Utensils, Sparkles, Leaf, Scale } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SectionHeading, ListSkeleton, EmptyState, StatusBadge } from '@/components/site/ui'
-import { usePublicData, useStats, parseMedia } from '@/lib/client'
+import { usePublicData, parseMedia } from '@/lib/client'
 import { navigate } from '@/lib/router'
 import { SITE } from '@/lib/site'
 import { FacebookPostsGrid } from './fb-posts'
@@ -22,7 +22,6 @@ export default function HomePage() {
       <TerrainPhotos />
       <NewsPreview />
       <FacebookSection />
-      <PartnersPreview />
       <VolunteerCall />
     </>
   )
@@ -79,27 +78,20 @@ function Hero() {
   )
 }
 
-/* ---------------- CHIFFRES CLÉS (données réelles) ---------------- */
+/* ---------------- POINTS CLÉS (sans chiffres inventés) ---------------- */
 function KeyFigures() {
-  const { data, isLoading } = useStats()
-  const s = data?.stats
   const figures = [
-    { value: s?.domains ?? 0, label: 'Domaines d’intervention' },
-    { value: s?.projects ?? 0, label: 'Projets' },
-    { value: s?.activities ?? 0, label: 'Activités réalisées' },
-    { value: s?.partners ?? 0, label: 'Partenaires' },
+    { value: 'Plusieurs', label: 'Domaines d’intervention' },
+    { value: 'Plusieurs', label: 'Projets' },
+    { value: 'Plusieurs', label: 'Activités réalisées' },
   ]
   return (
-    <section className="relative -mt-8 px-4 sm:px-6" aria-label="Chiffres clés">
-      <div className="mx-auto max-w-5xl rounded-2xl bg-white shadow-xl ring-1 ring-slate-100">
-        <div className="grid grid-cols-2 divide-x divide-slate-100 lg:grid-cols-4">
+    <section className="relative -mt-8 px-4 sm:px-6" aria-label="Points clés">
+      <div className="mx-auto max-w-4xl rounded-2xl bg-white shadow-xl ring-1 ring-slate-100">
+        <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {figures.map((f, i) => (
             <div key={f.label} className={`p-5 sm:p-7 text-center anim-fade-up anim-delay-${i + 1}`}>
-              {isLoading ? (
-                <div className="mx-auto h-9 w-16 animate-pulse rounded bg-slate-100" />
-              ) : (
-                <p className="text-3xl sm:text-4xl font-black text-[#c8102e]">{f.value}</p>
-              )}
+              <p className="text-2xl sm:text-3xl font-black text-[#c8102e]">{f.value}</p>
               <p className="mt-1 text-xs sm:text-sm font-semibold text-slate-500">{f.label}</p>
             </div>
           ))}
@@ -210,26 +202,12 @@ function ProjectsPreview() {
                   <div className="p-5">
                     <div className="flex items-center justify-between gap-2">
                       <StatusBadge status={String(p.status)} />
-                      {p.category && (
+                      {Boolean(p.category) && (
                         <span className="truncate text-xs font-semibold text-slate-400">{String(p.category)}</span>
                       )}
                     </div>
                     <h3 className="mt-3 text-lg font-extrabold text-[#14213d] leading-snug">{String(p.title)}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-3">{String(p.description)}</p>
-                    {typeof p.progress === 'number' && (
-                      <div className="mt-4">
-                        <div className="flex justify-between text-xs font-bold text-slate-500">
-                          <span>Avancement</span>
-                          <span>{p.progress}%</span>
-                        </div>
-                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                          <div
-                            className="h-full rounded-full"
-                            style={{ width: `${p.progress}%`, background: 'var(--luvhes-gradient-red)', animation: 'luvhes-progress 1s ease' }}
-                          />
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </article>
               )
@@ -445,61 +423,6 @@ function FacebookSection() {
           >
             Visiter notre page Facebook
           </a>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- PARTENAIRES ---------------- */
-function PartnersPreview() {
-  const { data, isLoading } = usePublicData('partners')
-  const items = (data?.items || []).slice(0, 8)
-  return (
-    <section className="bg-slate-50 py-14 sm:py-20" aria-label="Nos partenaires">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeading
-          badge="Partenariats"
-          title="Ils nous accompagnent"
-          subtitle="Partenaires institutionnels, techniques et financiers de nos actions."
-        />
-        {isLoading ? (
-          <div className="mt-12 flex flex-wrap justify-center gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-20 w-40 animate-pulse rounded-xl bg-slate-100" />
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <div className="mt-12">
-            <EmptyState
-              title="Partenaires à venir"
-              description="La liste de nos partenaires sera publiée prochainement."
-            />
-          </div>
-        ) : (
-          <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {items.map((p) => (
-              <div
-                key={String(p.id)}
-                className="flex h-24 items-center justify-center gap-2 rounded-xl bg-white px-4 shadow-sm ring-1 ring-slate-100 transition-shadow hover:shadow-md"
-              >
-                {p.logo ? (
-                  <img src={String(p.logo)} alt={String(p.name)} loading="lazy" className="max-h-12 max-w-[70%] object-contain" />
-                ) : (
-                  <span className="text-center text-sm font-extrabold text-[#14213d]">{String(p.name)}</span>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="mt-10 text-center">
-          <Button
-            variant="outline"
-            onClick={() => navigate('/partenaires')}
-            className="rounded-full border-[#14213d]/20 text-[#14213d] hover:bg-[#14213d] hover:text-white"
-          >
-            Tous nos partenaires <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
         </div>
       </div>
     </section>

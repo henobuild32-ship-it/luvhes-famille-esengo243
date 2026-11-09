@@ -5,7 +5,7 @@
 // modale de création/édition générée depuis la configuration.
 // ============================================================
 import { useEffect, useMemo, useState } from 'react'
-import { Pencil, Plus, Search, Trash2, UploadCloud, X, Loader2, Eye, FileText, ImageIcon } from 'lucide-react'
+import { Pencil, Plus, Search, Trash2, UploadCloud, X, Loader2, Eye, FileText, ImageIcon, Check, Images } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -22,7 +22,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useToast } from '@/hooks/use-toast'
 import { StatusBadge } from '@/components/site/ui'
-import { useAdminList, useSaveMutation, useDeleteMutation, uploadFile, parseMedia } from '@/lib/client'
+import { useAdminList, useSaveMutation, useDeleteMutation, uploadFile, parseMedia, usePublicData } from '@/lib/client'
 import { ADMIN_RESOURCES, type FieldDef } from './resource-config'
 
 type Item = Record<string, unknown>
@@ -364,18 +364,20 @@ export default function ResourceManager({ resource }: { resource: string }) {
 function FieldInput({ field, item }: { field: FieldDef; item: Item | null }) {
   const value = item ? item[field.name] : undefined
   const isEditingMedia = field.type === 'media'
+  const isSingleMedia = field.name === 'logo' || field.name === 'photo' || field.name === 'url' || field.name === 'file'
   const initialMedia = useMemo(() => {
     if (!isEditingMedia) return null
-    if (field.name === 'logo' || field.name === 'photo' || field.name === 'url' || field.name === 'file') {
+    if (isSingleMedia) {
       const v = value ? String(value) : ''
       return v ? [v] : []
     }
     return parseMedia(value)
-  }, [isEditingMedia, field.name, value])
+  }, [isEditingMedia, field.name, value, isSingleMedia])
 
   const [mediaList, setMediaList] = useState<string[]>(initialMedia || [])
   const [boolValue, setBoolValue] = useState<boolean>(Boolean(value ?? true))
   const [uploading, setUploading] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
   const { toast } = useToast()
 
   const common = 'bg-white'
@@ -385,7 +387,7 @@ function FieldInput({ field, item }: { field: FieldDef; item: Item | null }) {
     try {
       const res = await uploadFile(file)
       setMediaList((prev) => {
-        if (field.name === 'logo' || field.name === 'photo' || field.name === 'url' || field.name === 'file') {
+        if (isSingleMedia) {
           return [res.url]
         }
         return [...prev, res.url]
@@ -515,29 +517,38 @@ function FieldInput({ field, item }: { field: FieldDef; item: Item | null }) {
                 </button>
               </div>
             ))}
-            <label
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-500 transition hover:border-[#c8102e]/40 hover:bg-red-50/40"
-            >
-              {uploading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Téléversement…
-                </>
-              ) : (
-                <>
-                  <UploadCloud className="h-4 w-4 text-[#c8102e]" /> Téléverser un fichier
-                </>
-              )}
-              <input
-                type="file"
-                className="sr-only"
-                accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.doc,.docx,.xls,.xlsx"
-                onChange={(e) => {
-                  const f = e.target.files?.[0]
-                  if (f) doUpload(f)
-                  e.target.value = ''
-                }}
-              />
-            </label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-500 transition hover:border-[#c8102e]/40 hover:bg-red-50/40"
+              >
+                {uploading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Téléversement…
+                  </>
+                ) : (
+                  <>
+                    <UploadCloud className="h-4 w-4 text-[#c8102e]" /> Téléverser un fichier
+                  </>
+                )}
+                <input
+                  type="file"
+                  className="sr-only"
+                  accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.doc,.docx,.xls,.xlsx"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0]
+                    if (f) doUpload(f)
+                    e.target.value = ''
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => setPickerOpen(true)}
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-500 transition hover:border-[#1e4fa3]/40 hover:bg-blue-50/40"
+              >
+                <Images className="h-4 w-4 text-[#1e4fa3]" /> Choisir dans la galerie
+              </button>
+            </div>
             <Input
               placeholder="…ou collez une URL ici puis appuyez sur Entrée"
               className={common}
@@ -554,6 +565,16 @@ function FieldInput({ field, item }: { field: FieldDef; item: Item | null }) {
               }}
             />
           </div>
+          <GalleryPickerDialog
+            open={pickerOpen}
+            onClose={() => setPickerOpen(false)}
+            multiple={!isSingleMedia}
+            onPick={(urls) =>
+              setMediaList((prev) =>
+                isSingleMedia ? urls.slice(0, 1) : [...prev, ...urls.filter((u) => !prev.includes(u))],
+              )
+            }
+          />
         </div>,
       )
     default:
@@ -568,4 +589,108 @@ function FieldInput({ field, item }: { field: FieldDef; item: Item | null }) {
         />,
       )
   }
+}
+
+/* ---------------- Sélecteur : choisir des photos depuis la galerie ---------------- */
+
+function GalleryPickerDialog({
+  open,
+  onClose,
+  multiple,
+  onPick,
+}: {
+  open: boolean
+  onClose: () => void
+  multiple: boolean
+  onPick: (urls: string[]) => void
+}) {
+  const { data, isLoading } = usePublicData('gallery', '', open)
+  const items = (data?.items || []).filter((g) => String(g.mediaType) !== 'VIDEO')
+  const [selected, setSelected] = useState<string[]>([])
+
+  useEffect(() => {
+    if (open) setSelected([])
+  }, [open])
+
+  const toggle = (url: string) => {
+    setSelected((prev) =>
+      multiple
+        ? prev.includes(url)
+          ? prev.filter((u) => u !== url)
+          : [...prev, url]
+        : [url],
+    )
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto nice-scroll">
+        <DialogHeader>
+          <DialogTitle className="text-left">Choisir dans la galerie</DialogTitle>
+          <DialogDescription className="text-left">
+            Sélectionnez {multiple ? 'une ou plusieurs photos' : 'une photo'} déjà publiée dans la galerie du site.
+          </DialogDescription>
+        </DialogHeader>
+        {isLoading ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-28 animate-pulse rounded-xl bg-slate-100" />
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <p className="py-10 text-center text-sm leading-relaxed text-slate-500">
+            Aucune photo publiée dans la galerie pour le moment.
+            <br />
+            Ajoutez d’abord des photos dans le module « Galerie », puis revenez les choisir ici.
+          </p>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {items.map((g) => {
+                const url = String(g.url)
+                const isSel = selected.includes(url)
+                return (
+                  <button
+                    type="button"
+                    key={String(g.id)}
+                    onClick={() => toggle(url)}
+                    className={`group relative overflow-hidden rounded-xl ring-2 transition ${isSel ? 'ring-[#c8102e]' : 'ring-transparent hover:ring-slate-300'}`}
+                    aria-pressed={isSel}
+                    aria-label={`Choisir ${String(g.title)}`}
+                  >
+                    <img src={url} alt={String(g.title)} loading="lazy" className="h-28 w-full object-cover" />
+                    <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent p-1.5 text-left text-[11px] font-bold text-white">
+                      {String(g.title)}
+                    </span>
+                    {isSel && (
+                      <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#c8102e] text-white shadow">
+                        <Check className="h-4 w-4" />
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose} className="rounded-full">
+                Annuler
+              </Button>
+              <Button
+                type="button"
+                disabled={selected.length === 0}
+                onClick={() => {
+                  onPick(selected)
+                  onClose()
+                }}
+                className="rounded-full bg-[#c8102e] hover:bg-[#a50d26] text-white"
+              >
+                <Check className="mr-1.5 h-4 w-4" />
+                Utiliser {selected.length > 1 ? `${selected.length} photos` : 'cette photo'}
+              </Button>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
 }

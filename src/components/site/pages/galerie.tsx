@@ -110,7 +110,7 @@ export default function GaleriePage() {
                   )}
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-3 pt-8 text-left">
                     <span className="block text-xs font-bold text-white sm:text-sm">{String(g.title)}</span>
-                    {g.caption && (
+                    {Boolean(g.caption) && (
                       <span className="mt-0.5 hidden text-[11px] leading-snug text-white/75 line-clamp-2 sm:block">
                         {String(g.caption)}
                       </span>
@@ -155,7 +155,7 @@ export default function GaleriePage() {
               <div className="mt-2 flex items-center justify-between gap-3 px-1">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-white">{String(current.title)}</p>
-                  {current.caption && (
+                  {Boolean(current.caption) && (
                     <p className="truncate text-xs text-white/70">{String(current.caption)}</p>
                   )}
                 </div>

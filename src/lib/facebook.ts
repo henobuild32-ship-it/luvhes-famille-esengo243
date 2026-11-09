@@ -16,6 +16,11 @@ export type Settings = {
   lastSyncAt: Date | null
   lastSyncStatus: string | null
   lastSyncError: string | null
+  // Configuration générale (dons, carte…)
+  donationGoal: number
+  donationCurrency: string
+  donationMessage: string | null
+  mapEmbedUrl: string | null
   updatedAt: Date
 }
 
