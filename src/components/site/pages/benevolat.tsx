@@ -4,7 +4,7 @@
 // PAGE DEVENIR BÉNÉVOLE — inscription enregistrée en base de données
 // ============================================================
 import { useRef, useState } from 'react'
-import { UploadCloud, CheckCircle2, HeartHandshake, Loader2 } from 'lucide-react'
+import { UploadCloud, CheckCircle2, HeartHandshake, Loader2, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast'
 import { PageHero } from '@/components/site/ui'
 import { usePublicData } from '@/lib/client'
+import { SITE, waMessageLink } from '@/lib/site'
 
 const AVAILABILITIES = ['Temps plein', 'Mi-temps', 'Week-ends', 'Soirées', 'Occasionnel', 'À distance']
 
@@ -26,14 +27,47 @@ export default function BenevolatPage() {
   const [cvName, setCvName] = useState('')
   const [cvFile, setCvFile] = useState<File | null>(null)
   const [done, setDone] = useState(false)
+  const [waUrl, setWaUrl] = useState('')
   const formRef = useRef<HTMLFormElement>(null)
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (submitting) return
+    const form = new FormData(e.currentTarget)
+    const g = (k: string) => String(form.get(k) || '').trim()
+
+    // Message détaillé pré-rempli et envoyé directement sur WhatsApp
+    const message = [
+      '*CANDIDATURE BÉNÉVOLE — ONGD LUVHES FAMILLE ESENGO*',
+      '',
+      '1. IDENTITÉ',
+      `Nom : ${g('lastName') || '—'}`,
+      g('postName') ? `Postnom : ${g('postName')}` : 'Postnom : —',
+      `Prénom : ${g('firstName') || '—'}`,
+      `Sexe : ${g('sex') === 'M' ? 'Masculin' : 'Féminin'}`,
+      g('birthDate') ? `Date de naissance : ${g('birthDate')}` : 'Date de naissance : —',
+      g('profession') ? `Profession : ${g('profession')}` : 'Profession : —',
+      '',
+      '2. COORDONNÉES',
+      `Téléphone : ${g('phone') || '—'}`,
+      g('email') ? `E-mail : ${g('email')}` : 'E-mail : —',
+      g('address') ? `Adresse : ${g('address')}` : 'Adresse : —',
+      '',
+      '3. ENGAGEMENT',
+      g('desiredDomain') ? `Domaine souhaité : ${g('desiredDomain')}` : 'Domaine souhaité : —',
+      g('availability') ? `Disponibilité : ${g('availability')}` : 'Disponibilité : —',
+      g('skills') ? `Compétences : ${g('skills')}` : 'Compétences : —',
+      g('message') ? `Message : ${g('message')}` : 'Message : —',
+      cvFile ? `CV : transmis via le site (${cvFile.name})` : 'CV : non joint',
+    ].join('\n')
+
+    const url = waMessageLink(SITE.formWhatsapp, message)
+    setWaUrl(url)
+    // Ouverture de WhatsApp dans le geste utilisateur (non bloqué)
+    window.open(url, '_blank', 'noopener')
+
     setSubmitting(true)
     try {
-      const form = new FormData(e.currentTarget)
       if (cvFile) form.append('cv', cvFile)
       const res = await fetch('/api/volunteers', { method: 'POST', body: form })
       const json = (await res.json()) as { ok: boolean; error?: string }
@@ -63,22 +97,32 @@ export default function BenevolatPage() {
             <CheckCircle2 className="mx-auto h-16 w-16 text-green-600" />
             <h2 className="mt-6 text-2xl font-black text-[#14213d]">Merci pour votre engagement !</h2>
             <p className="mt-3 leading-relaxed text-slate-600">
-              Votre inscription a bien été enregistrée dans notre base de données. Notre équipe
-              coordonnatrice examinera votre candidature et vous contactera au numéro que vous avez
-              indiqué.
+              Votre candidature a été enregistrée dans notre base de données et préparée pour
+              WhatsApp. Si la fenêtre WhatsApp ne s’est pas ouverte automatiquement, appuyez sur le
+              bouton ci-dessous pour l’envoyer au {SITE.formWhatsapp}.
             </p>
-            <Button
-              onClick={() => {
-                setDone(false)
-                setCvName('')
-                setCvFile(null)
-                formRef.current?.reset()
-              }}
-              variant="outline"
-              className="mt-8 rounded-full border-[#14213d]/20 text-[#14213d]"
-            >
-              Envoyer une autre candidature
-            </Button>
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-[#1eb857]"
+              >
+                <Send className="h-4 w-4" /> Envoyer sur WhatsApp
+              </a>
+              <Button
+                onClick={() => {
+                  setDone(false)
+                  setCvName('')
+                  setCvFile(null)
+                  formRef.current?.reset()
+                }}
+                variant="outline"
+                className="rounded-full border-[#14213d]/20 text-[#14213d]"
+              >
+                Envoyer une autre candidature
+              </Button>
+            </div>
           </div>
         </section>
       </>
@@ -101,9 +145,10 @@ export default function BenevolatPage() {
           <div className="mb-8 flex items-start gap-4 rounded-2xl bg-red-50 p-5 ring-1 ring-red-100">
             <HeartHandshake className="mt-1 h-8 w-8 shrink-0 text-[#c8102e]" />
             <p className="text-sm leading-relaxed text-slate-700">
-              Remplissez le formulaire ci-dessous. Les champs marqués d’un astérisque (*) sont
-              obligatoires. Votre candidature est enregistrée directement dans la base de
-              l’organisation et traitée en toute confidentialité.
+              Remplissez le formulaire détaillé ci-dessous. Les champs marqués d’un astérisque (*)
+              sont obligatoires. À l’envoi, votre candidature s’ouvre pré-remplie dans WhatsApp pour
+              être transmise directement au {SITE.formWhatsapp} — et elle est aussi enregistrée en
+              toute confidentialité dans la base de l’organisation.
             </p>
           </div>
 
@@ -268,7 +313,7 @@ export default function BenevolatPage() {
                 </>
               ) : (
                 <>
-                  <HeartHandshake className="mr-2 h-5 w-5" /> Envoyer ma candidature
+                  <Send className="mr-2 h-5 w-5" /> Envoyer ma candidature par WhatsApp
                 </>
               )}
             </Button>

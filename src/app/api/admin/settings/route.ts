@@ -7,16 +7,12 @@ import { getSettings } from '@/lib/facebook'
 export const dynamic = 'force-dynamic'
 
 const updateSchema = z.object({
-  donationGoal: z.preprocess(
-    (v) => (v === '' || v === undefined ? 0 : v),
-    z.coerce.number().min(0).max(1_000_000_000),
-  ),
   donationCurrency: z.enum(['USD', 'CDF', 'EUR']).optional(),
   donationMessage: z.string().max(4000).nullable().optional(),
   mapEmbedUrl: z.string().max(2000).nullable().optional(),
 })
 
-// Paramètres publics du site (objectif de dons, carte...) — admin.
+// Paramètres publics du site (dons, carte...) — admin.
 export async function GET(req: NextRequest) {
   const auth = await requireAuth('settings', req)
   if (!auth.ok) return auth.res
@@ -24,7 +20,6 @@ export async function GET(req: NextRequest) {
   const s = await getSettings()
   return ok({
     settings: {
-      donationGoal: s.donationGoal,
       donationCurrency: s.donationCurrency,
       donationMessage: s.donationMessage,
       mapEmbedUrl: s.mapEmbedUrl,

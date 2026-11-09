@@ -60,7 +60,6 @@ export type PublicStats = {
   team: number
   publications: number
   raised: number
-  goal: number
   currency: string
   donationMessage: string | null
   mapEmbedUrl: string | null

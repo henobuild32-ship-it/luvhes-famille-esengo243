@@ -26,9 +26,9 @@ export async function POST(req: NextRequest) {
       return fail('Montant invalide.')
     }
     const currency = ['USD', 'CDF', 'EUR'].includes(String(body?.currency)) ? String(body.currency) : 'USD'
-    const method = ['VIREMENT', 'ESPECES', 'MOBILE', 'AUTRE'].includes(String(body?.method))
+    const method = ['VIREMENT', 'ESPECES', 'MOBILE', 'MPESA', 'AIRTEL', 'ORANGE', 'AUTRE'].includes(String(body?.method))
       ? String(body.method)
-      : 'VIREMENT'
+      : 'AUTRE'
 
     await db.donation.create({
       data: {

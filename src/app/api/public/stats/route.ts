@@ -43,7 +43,6 @@ export async function GET() {
         team,
         publications,
         raised,
-        goal: settings?.donationGoal ?? 0,
         currency: settings?.donationCurrency || 'USD',
         donationMessage: settings?.donationMessage || null,
         mapEmbedUrl: settings?.mapEmbedUrl || null,

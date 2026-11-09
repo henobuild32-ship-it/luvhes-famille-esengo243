@@ -36,9 +36,8 @@ export default function Settings() {
   // --- Paramètres du site
   const { data: settingsData } = useQuery({
     queryKey: ['admin', 'settings'],
-    queryFn: () => api.get<{ settings: { donationGoal: number; donationCurrency: string; donationMessage: string | null; mapEmbedUrl: string | null } }>('/api/admin/settings'),
+    queryFn: () => api.get<{ settings: { donationCurrency: string; donationMessage: string | null; mapEmbedUrl: string | null } }>('/api/admin/settings'),
   })
-  const [goal, setGoal] = useState('')
   const [currency, setCurrency] = useState('USD')
   const [message, setMessage] = useState('')
   const [mapUrl, setMapUrl] = useState('')
@@ -46,7 +45,6 @@ export default function Settings() {
 
   useEffect(() => {
     if (settingsData?.settings) {
-      setGoal(String(settingsData.settings.donationGoal || ''))
       setCurrency(settingsData.settings.donationCurrency || 'USD')
       setMessage(settingsData.settings.donationMessage || '')
       setMapUrl(settingsData.settings.mapEmbedUrl || '')
@@ -57,7 +55,6 @@ export default function Settings() {
     setSavingSettings(true)
     try {
       const res = await api.patch('/api/admin/settings', {
-        donationGoal: goal,
         donationCurrency: currency,
         donationMessage: message,
         mapEmbedUrl: mapUrl,
@@ -125,18 +122,14 @@ export default function Settings() {
     <div className="space-y-8">
       <div>
         <h2 className="text-xl font-black text-[#14213d]">Paramètres du site</h2>
-        <p className="text-sm text-slate-500">Configuration publique : objectif de dons, présentation des besoins, carte de localisation.</p>
+        <p className="text-sm text-slate-500">Configuration publique : présentation des besoins, carte de localisation.</p>
       </div>
 
       {/* Paramètres publics */}
       <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="s-goal">Objectif financier des dons</Label>
-            <Input id="s-goal" value={goal} onChange={(e) => setGoal(e.target.value)} type="number" min="0" className="bg-white" />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="s-currency">Devise de l’objectif</Label>
+            <Label htmlFor="s-currency">Devise principale des dons</Label>
             <Select value={currency} onValueChange={setCurrency}>
               <SelectTrigger id="s-currency" className="bg-white" aria-label="Devise">
                 <SelectValue />
