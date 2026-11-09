@@ -69,7 +69,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="bg-white py-20 sm:py-24" aria-label="Contact">
+    <section id="contact" className="bg-white py-14 sm:py-20" aria-label="Contact">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <Badge className="rounded-full bg-green-50 text-green-700 ring-1 ring-green-100 hover:bg-green-50 px-4 py-1.5 text-sm">

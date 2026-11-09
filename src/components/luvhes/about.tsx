@@ -13,7 +13,7 @@ const VALEURS = [
 
 export default function About() {
   return (
-    <section id="apropos" className="bg-white py-20 sm:py-24" aria-label="À propos">
+    <section id="apropos" className="bg-white py-14 sm:py-20" aria-label="À propos">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* En-tête de section */}
         <div className="mx-auto max-w-3xl text-center">

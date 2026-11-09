@@ -33,18 +33,18 @@ export default function Hero() {
         </svg>
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 py-28 sm:py-32 w-full">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 py-24 sm:py-32 w-full">
         <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] items-center">
           {/* Texte */}
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-4 py-1.5 ring-1 ring-white/20 mb-6">
-              <HandHeart className="h-4 w-4 text-amber-300" />
-              <span className="text-xs sm:text-sm font-semibold tracking-wide text-amber-200">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3.5 py-1.5 ring-1 ring-white/20 mb-5 sm:mb-6">
+              <HandHeart className="h-4 w-4 shrink-0 text-amber-300" />
+              <span className="text-[11px] sm:text-sm font-semibold tracking-wide text-amber-200">
                 ONG de développement — République Démocratique du Congo
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl xl:text-6xl font-black leading-[1.08] text-white">
+            <h1 className="text-[2.4rem] leading-[1.05] sm:text-5xl xl:text-6xl font-black leading-[1.08] text-white">
               ONGD <span className="text-[#f5b301]">LUVHES</span>
               <br />
               <span className="text-white">FAMILLE </span>
@@ -61,11 +61,11 @@ export default function Hero() {
               l’éducation, la santé et l’autonomisation des femmes et des jeunes.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3">
               <Button
                 onClick={() => go('#faire-un-don')}
                 size="lg"
-                className="rounded-full bg-[#c8102e] hover:bg-[#a50d26] text-white text-base shadow-xl shadow-red-900/30"
+                className="w-full sm:w-auto justify-center rounded-full bg-[#c8102e] hover:bg-[#a50d26] text-white text-base shadow-xl shadow-red-900/30"
               >
                 <HeartHandshake className="mr-2 h-5 w-5" />
                 Faire un don
@@ -74,7 +74,7 @@ export default function Hero() {
                 onClick={() => go('#apropos')}
                 size="lg"
                 variant="outline"
-                className="rounded-full border-white/40 bg-white/10 text-white hover:bg-white hover:text-[#14213d] text-base backdrop-blur"
+                className="w-full sm:w-auto justify-center rounded-full border-white/40 bg-white/10 text-white hover:bg-white hover:text-[#14213d] text-base backdrop-blur"
               >
                 Découvrir nos actions
                 <ArrowRight className="ml-2 h-5 w-5" />
@@ -82,7 +82,7 @@ export default function Hero() {
             </div>
 
             {/* Points d'action */}
-            <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+            <div className="mt-8 sm:mt-10 grid grid-cols-2 gap-2.5 sm:gap-3 max-w-2xl">
               {[
                 { icon: Users, label: 'Familles' },
                 { icon: GraduationCap, label: 'Éducation' },

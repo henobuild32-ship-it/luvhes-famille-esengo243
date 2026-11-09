@@ -2,12 +2,9 @@
 
 import {
   Facebook,
-  RefreshCw,
   ExternalLink,
-  ImageIcon,
   Video,
   Newspaper,
-  Settings2,
   Clock,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -88,10 +85,10 @@ function FbCard({ post }: { post: FbPost }) {
 }
 
 export default function FacebookFeed() {
-  const { data: posts, isLoading, isError, refetch, isFetching } = useFacebookPosts()
+  const { data: posts, isLoading, isError, refetch } = useFacebookPosts()
 
   return (
-    <section id="actualites" className="bg-white py-20 sm:py-24" aria-label="Actualités Facebook">
+    <section id="actualites" className="bg-white py-14 sm:py-20" aria-label="Actualités Facebook">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <Badge className="rounded-full bg-blue-50 text-[#1877f2] ring-1 ring-blue-100 hover:bg-blue-50 px-4 py-1.5 text-sm">
@@ -105,18 +102,6 @@ export default function FacebookFeed() {
             Chaque publication, photo ou vidéo ajoutée sur notre page Facebook apparaît
             automatiquement ici, sans intervention.
           </p>
-        </div>
-
-        <div className="mt-8 flex justify-center">
-          <Button
-            variant="outline"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="rounded-full border-slate-200 text-slate-600"
-          >
-            <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-            Actualiser
-          </Button>
         </div>
 
         {/* Chargement */}
@@ -139,32 +124,29 @@ export default function FacebookFeed() {
         {isError && (
           <div className="mt-10 rounded-2xl bg-red-50 ring-1 ring-red-100 p-8 text-center">
             <p className="font-bold text-[#c8102e]">Impossible de charger les publications.</p>
-            <Button onClick={() => refetch()} className="mt-4 rounded-full bg-[#c8102e] hover:bg-[#a50d26]">
-              Réessayer
-            </Button>
+            <p className="mt-2 text-sm text-slate-600">Réessayez en rechargeant la page dans un instant.</p>
           </div>
         )}
 
-        {/* Vide : page Facebook non connectée */}
+        {/* Vide : message discret sans accès techniques */}
         {Array.isArray(posts) && posts.length === 0 && (
-          <div className="mt-10 mx-auto max-w-2xl rounded-3xl border-2 border-dashed border-blue-200 bg-blue-50/50 p-8 sm:p-10 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#1877f2]/10">
-              <ImageIcon className="h-8 w-8 text-[#1877f2]" />
+          <div className="mt-10 mx-auto max-w-2xl rounded-3xl bg-slate-50 p-8 sm:p-10 text-center ring-1 ring-slate-100">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#1877f2]/10">
+              <Newspaper className="h-7 w-7 text-[#1877f2]" />
             </div>
-            <h3 className="mt-4 text-xl font-extrabold text-[#14213d]">
-              Connectez la page Facebook pour afficher les publications
+            <h3 className="mt-4 text-lg font-extrabold text-[#14213d]">
+              Les nouvelles arrivent très bientôt
             </h3>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Dès que la page est connectée (identifiant + jeton d’accès via l’espace
-              Administration), toutes les publications, photos et vidéos de Facebook
-              s’affichent ici <strong>automatiquement</strong> — y compris les nouvelles
-              publications ajoutées après la connexion.
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              En attendant, retrouvez toute notre actualité sur notre page Facebook.
             </p>
-            <a href="#admin">
-              <Button className="mt-6 rounded-full bg-[#1877f2] hover:bg-[#0f63c4] text-white">
-                <Settings2 className="mr-2 h-4 w-4" />
-                Ouvrir l’Administration du site
-              </Button>
+            <a
+              href={SITE.facebook}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1877f2] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0f63c4] transition-colors"
+            >
+              <Facebook className="h-4 w-4" /> Visiter notre page Facebook
             </a>
           </div>
         )}

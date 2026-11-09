@@ -3,11 +3,9 @@
 import { useMemo, useState } from 'react'
 import {
   Facebook,
-  RefreshCw,
   ImageIcon,
   Video,
   Play,
-  Settings2,
   X,
   ExternalLink,
 } from 'lucide-react'
@@ -20,7 +18,7 @@ import { parseMediaUrls, type GalleryItem } from '@/lib/fb-types'
 import { useFacebookPosts } from './use-posts'
 
 export default function Gallery() {
-  const { data: posts, isLoading, isError, refetch, isFetching } = useFacebookPosts()
+  const { data: posts, isLoading, isError } = useFacebookPosts()
   const [selected, setSelected] = useState<GalleryItem | null>(null)
 
   // Aplatie les publications en une galerie de médias (photos + vidéos)
@@ -57,7 +55,7 @@ export default function Gallery() {
   }, [posts])
 
   return (
-    <section id="galerie" className="bg-slate-50 py-20 sm:py-24" aria-label="Galerie">
+    <section id="galerie" className="bg-slate-50 py-14 sm:py-20" aria-label="Galerie">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <Badge className="rounded-full bg-red-50 text-[#c8102e] ring-1 ring-red-100 hover:bg-red-50 px-4 py-1.5 text-sm">
@@ -72,18 +70,6 @@ export default function Gallery() {
           </p>
         </div>
 
-        <div className="mt-8 flex justify-center">
-          <Button
-            variant="outline"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="rounded-full border-slate-200 text-slate-600"
-          >
-            <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-            Actualiser la galerie
-          </Button>
-        </div>
-
         {isLoading && (
           <div className="mt-10 columns-2 md:columns-3 lg:columns-4 gap-4">
             {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -95,30 +81,28 @@ export default function Gallery() {
         {isError && (
           <div className="mt-10 rounded-2xl bg-red-50 ring-1 ring-red-100 p-8 text-center">
             <p className="font-bold text-[#c8102e]">Impossible de charger la galerie.</p>
-            <Button onClick={() => refetch()} className="mt-4 rounded-full bg-[#c8102e] hover:bg-[#a50d26]">
-              Réessayer
-            </Button>
+            <p className="mt-2 text-sm text-slate-600">Réessayez en rechargeant la page dans un instant.</p>
           </div>
         )}
 
         {Array.isArray(posts) && posts.length === 0 && (
-          <div className="mt-10 mx-auto max-w-2xl rounded-3xl border-2 border-dashed border-red-200 bg-red-50/40 p-8 sm:p-10 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#c8102e]/10">
-              <ImageIcon className="h-8 w-8 text-[#c8102e]" />
+          <div className="mt-10 mx-auto max-w-2xl rounded-3xl bg-white p-8 sm:p-10 text-center ring-1 ring-slate-100">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#c8102e]/10">
+              <ImageIcon className="h-7 w-7 text-[#c8102e]" />
             </div>
-            <h3 className="mt-4 text-xl font-extrabold text-[#14213d]">
-              La galerie se remplira dès la connexion de la page Facebook
+            <h3 className="mt-4 text-lg font-extrabold text-[#14213d]">
+              Les photos arrivent très bientôt
             </h3>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Connectez la page Facebook dans l’espace Administration : chaque photo et vidéo
-              publiée sur la page s’ajoutera ici automatiquement, avec rafraîchissement en
-              temps réel.
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              En attendant, découvrez nos photos et vidéos sur notre page Facebook.
             </p>
-            <a href="#admin">
-              <Button className="mt-6 rounded-full bg-[#1877f2] hover:bg-[#0f63c4] text-white">
-                <Settings2 className="mr-2 h-4 w-4" />
-                Connecter la page Facebook
-              </Button>
+            <a
+              href={SITE.facebook}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1877f2] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0f63c4] transition-colors"
+            >
+              <Facebook className="h-4 w-4" /> Visiter notre page Facebook
             </a>
           </div>
         )}

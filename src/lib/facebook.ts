@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 
 export const GRAPH_VERSION = 'v21.0'
 export const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`
-export const DEFAULT_ADMIN_PASSWORD = 'luvhes2026'
+export const DEFAULT_ADMIN_PASSWORD = 'sourire2026'
 
 export function sha256(value: string): string {
   return crypto.createHash('sha256').update(value).digest('hex')

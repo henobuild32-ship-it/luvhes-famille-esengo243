@@ -1,6 +1,6 @@
 'use client'
 
-import { Facebook, Mail, Phone, HeartHandshake, Lock } from 'lucide-react'
+import { Facebook, Mail, Phone, HeartHandshake } from 'lucide-react'
 import { SITE, waLink } from '@/lib/site'
 
 export default function SiteFooter() {
@@ -99,10 +99,10 @@ export default function SiteFooter() {
           </p>
           <a
             href="#admin"
-            className="mt-3 inline-flex items-center gap-1 text-[11px] text-slate-600 hover:text-slate-400"
-            title="Administration du site"
+            className="mt-4 inline-block text-[11px] text-slate-700/60 hover:text-slate-400 transition-colors"
+            title="Espace administrateur"
           >
-            <Lock className="h-3 w-3" /> Administration
+            Admin
           </a>
         </div>
       </div>

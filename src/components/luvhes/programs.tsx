@@ -57,7 +57,7 @@ const PROGRAMMES = [
 
 export default function Programs() {
   return (
-    <section id="programmes" className="bg-slate-50 py-20 sm:py-24" aria-label="Programmes">
+    <section id="programmes" className="bg-slate-50 py-14 sm:py-20" aria-label="Programmes">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <Badge className="rounded-full bg-amber-50 text-[#b98200] ring-1 ring-amber-100 hover:bg-amber-50 px-4 py-1.5 text-sm">

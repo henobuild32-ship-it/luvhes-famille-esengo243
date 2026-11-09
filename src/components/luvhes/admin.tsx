@@ -217,9 +217,6 @@ export default function AdminPanel({ onBack }: { onBack: () => void }) {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                <p className="text-xs text-slate-400">
-                  Mot de passe par défaut : <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono">luvhes2026</code> — pensez à le changer après connexion.
-                </p>
               </div>
               <Button type="submit" disabled={busy === 'login'} className="w-full rounded-full bg-[#c8102e] hover:bg-[#a50d26]">
                 {busy === 'login' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <KeyRound className="mr-2 h-4 w-4" />}
