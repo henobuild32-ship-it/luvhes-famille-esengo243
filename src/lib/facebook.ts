@@ -1,13 +1,7 @@
-import crypto from 'crypto'
 import { db } from '@/lib/db'
 
 export const GRAPH_VERSION = 'v21.0'
 export const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`
-export const DEFAULT_ADMIN_PASSWORD = 'sourire2026'
-
-export function sha256(value: string): string {
-  return crypto.createHash('sha256').update(value).digest('hex')
-}
 
 export type Settings = {
   id: string
@@ -225,11 +219,4 @@ export async function syncIfStale(maxAgeMinutes = 10): Promise<void> {
   if (!isConfigured(s)) return
   const stale = !s.lastSyncAt || Date.now() - s.lastSyncAt.getTime() > maxAgeMinutes * 60_000
   if (stale) await syncFacebook(true)
-}
-
-/** Vérifie le mot de passe admin (valeur par défaut : luvhes2026). */
-export async function checkAdminPassword(password: string): Promise<boolean> {
-  const s = await getSettings()
-  const hash = s.adminPasswordHash || sha256(DEFAULT_ADMIN_PASSWORD)
-  return sha256(password) === hash
 }

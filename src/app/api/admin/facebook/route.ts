@@ -2,23 +2,18 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import {
   getSettings,
-  checkAdminPassword,
   fetchPageInfo,
   exchangeLongLivedPageToken,
   syncFacebook,
-  sha256,
 } from '@/lib/facebook'
+import { fail, readJson, requireAuth } from '@/lib/api-utils'
 
 export const dynamic = 'force-dynamic'
 
-function unauthorized() {
-  return NextResponse.json({ ok: false, error: 'Mot de passe administrateur incorrect.' }, { status: 401 })
-}
-
-/** État de la configuration Facebook (protégé par mot de passe admin). */
+/** État de la configuration Facebook (session admin requise). */
 export async function GET(req: NextRequest) {
-  const password = req.headers.get('x-admin-password') || ''
-  if (!(await checkAdminPassword(password))) return unauthorized()
+  const auth = await requireAuth('facebook', req)
+  if (!auth.ok) return auth.res
 
   const s = await getSettings()
   return NextResponse.json({
@@ -39,17 +34,13 @@ export async function GET(req: NextRequest) {
   })
 }
 
-/** Actions admin : save (connexion page), test, sync, password. */
+/** Actions admin : save (connexion page), test, sync, disconnect. */
 export async function POST(req: NextRequest) {
-  const password = req.headers.get('x-admin-password') || ''
-  if (!(await checkAdminPassword(password))) return unauthorized()
+  const auth = await requireAuth('facebook', req)
+  if (!auth.ok) return auth.res
 
-  let body: Record<string, unknown>
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ ok: false, error: 'Requête invalide.' }, { status: 400 })
-  }
+  const body = await readJson<Record<string, unknown>>(req)
+  if (!body) return fail('Requête invalide.')
   const action = String(body.action || '')
 
   // ---- Test rapide d'une combinaison Page ID + Token avant enregistrement
@@ -57,7 +48,7 @@ export async function POST(req: NextRequest) {
     const pageId = String(body.pageId || '').trim()
     const token = String(body.token || '').trim()
     if (!pageId || !token) {
-      return NextResponse.json({ ok: false, error: 'Renseignez l’ID de la page et le token d’accès.' }, { status: 400 })
+      return fail('Renseignez l’ID de la page et le token d’accès.')
     }
     const info = await fetchPageInfo(pageId, token)
     if (!info.ok) return NextResponse.json({ ok: false, error: info.error })
@@ -72,7 +63,7 @@ export async function POST(req: NextRequest) {
     const appSecret = String(body.appSecret || '').trim() || null
     const keepExistingSecret = appSecret === '********'
     if (!pageId || !token) {
-      return NextResponse.json({ ok: false, error: 'Renseignez l’ID de la page et le token d’accès.' }, { status: 400 })
+      return fail('Renseignez l’ID de la page et le token d’accès.')
     }
 
     // Si App ID + Secret fournis et que le token semble courte durée, on tente l'échange
@@ -86,13 +77,13 @@ export async function POST(req: NextRequest) {
         // Token utilisateur/page longue durée : ~60 jours
         tokenExp = new Date(Date.now() + 60 * 24 * 3600 * 1000)
       } else if (body.exchangeIfPossible === true) {
-        return NextResponse.json({ ok: false, error: `Échange de token échoué : ${ex.error}` }, { status: 400 })
+        return fail(`Échange de token échoué : ${ex.error}`)
       }
     }
 
     const info = await fetchPageInfo(pageId, token)
     if (!info.ok) {
-      return NextResponse.json({ ok: false, error: `Connexion impossible : ${info.error}` }, { status: 400 })
+      return fail(`Connexion impossible : ${info.error}`)
     }
 
     await db.settings.update({
@@ -126,18 +117,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(res)
   }
 
-  // ---- Changement du mot de passe admin
-  if (action === 'password') {
-    const current = String(body.currentPassword || '')
-    if (!(await checkAdminPassword(current))) return unauthorized()
-    const next = String(body.newPassword || '')
-    if (next.length < 6) {
-      return NextResponse.json({ ok: false, error: 'Le nouveau mot de passe doit contenir au moins 6 caractères.' }, { status: 400 })
-    }
-    await db.settings.update({ where: { id: 'main' }, data: { adminPasswordHash: sha256(next) } })
-    return NextResponse.json({ ok: true })
-  }
-
   // ---- Déconnexion de la page Facebook
   if (action === 'disconnect') {
     await db.settings.update({
@@ -154,5 +133,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true })
   }
 
-  return NextResponse.json({ ok: false, error: 'Action inconnue.' }, { status: 400 })
+  return fail('Action inconnue.')
 }
