@@ -38,20 +38,22 @@ présentation d'une ONG en République Démocratique du Congo.
   Excel/CSV (compatible accents), sauvegarde et restauration complète de la base (JSON).
 - **Connexion Facebook** : les publications de la page officielle apparaissent automatiquement
   dans « Actualités » (jeton configuré ici uniquement — jamais visible côté public).
-- **Téléversement de fichiers** sécurisé (images JPG/PNG/WebP/GIF ≤ 5 Mo ; PDF/Word/Excel ≤ 10 Mo),
-  stockés hors du dossier public et servis par une route contrôlée.
+- **Téléversement depuis l’administration** : photos JPG/PNG/WebP converties en WebP (max. 1920 px),
+  GIF conservés, vidéos MP4/WebM (100 Mo max.) et documents PDF/Word/Excel (10 Mo max.).
+  Les médias apparaissent dans la galerie après enregistrement et publication de leur fiche.
 
 ---
 
-## 2. Accès administrateur initial
+## 2. Accès administrateur
 
 | Champ | Valeur |
 |---|---|
 | Adresse e-mail | `admin@luvhes.org` |
-| Mot de passe | `sourire2026` |
+| Mot de passe | défini par `ADMIN_PASSWORD` avant le premier seed |
 
-> ⚠️ **Changez ce mot de passe** dans `Utilisateurs` après la mise en ligne (et modifiez
-> `ADMIN_PASSWORD` avant de lancer le seed si vous déployez).
+Le seed exige `ADMIN_EMAIL` et `ADMIN_PASSWORD` et ne réinitialise jamais un compte existant. Le mot
+de passe doit faire au moins 12 caractères. Stockez ces valeurs dans les variables d’environnement,
+jamais dans Git.
 
 L'accès à l'administration se fait par le petit **cadenas 🔒 en bas du pied de page** du site
 ou directement via l'URL `#/admin`.
@@ -62,15 +64,12 @@ ou directement via l'URL `#/admin`.
 
 - **Next.js 16** (App Router) + **TypeScript** + **React 19**
 - **Tailwind CSS 4** + **shadcn/ui** (composants) + CSS3 avancé (variables, animations, Grid/Flexbox)
-- **Prisma ORM** + **SQLite** (par défaut) — migrable vers **PostgreSQL** sans changer le code
+- **Prisma ORM** + **PostgreSQL**
 - **TanStack React Query** (chargement et rafraîchissement des données)
 - **Recharts** (graphiques), **Lucide** (icônes), **zod** (validation serveur)
 
-### Passer de SQLite à PostgreSQL
-1. Dans `prisma/schema.prisma` : `provider = "postgresql"`
-2. `.env` : `DATABASE_URL="postgresql://utilisateur:motdepasse@hôte:5432/luvhes"`
-3. `bun run db:push` puis `bun scripts/seed.ts`
-Aucune autre modification n'est nécessaire (les requêtes Prisma sont compatibles).
+La base de données est PostgreSQL. `bun run db:push` prépare le schéma et `bun run db:seed` crée le
+compte administrateur initial et le contenu de départ. Le seed ne réinitialise pas un compte existant.
 
 ---
 
@@ -85,7 +84,7 @@ cp .env.example .env # puis adaptez SESSION_SECRET etc.
 
 # 3. Base de données
 bun run db:push      # crée les tables
-bun scripts/seed.ts  # crée l'administrateur + données de base
+bun run db:seed      # crée l'administrateur + données de base
 
 # 4. Lancer
 bun run dev          # http://localhost:3000
@@ -99,7 +98,7 @@ bun run dev          # http://localhost:3000
 | `bun run build` | Compilation de production |
 | `bun run start` | Serveur de production |
 | `bun run db:push` | Applique le schéma Prisma |
-| `bun scripts/seed.ts` | Seed (admin + domaines + galerie) |
+| `bun run db:seed` | Seed (admin + domaines + galerie) |
 
 ---
 
@@ -108,8 +107,7 @@ bun run dev          # http://localhost:3000
 ```
 ├── prisma/schema.prisma        # Modèles de données (16 tables)
 ├── scripts/seed.ts             # Création admin + données initiales
-├── db/                         # Base SQLite
-├── data/uploads/               # Fichiers téléversés (CV, photos, documents)
+├── data/uploads/               # Fichiers téléversés en développement local
 ├── public/images/              # Logo + photographies du terrain
 └── src/
     ├── app/
@@ -149,6 +147,8 @@ bun run dev          # http://localhost:3000
 - **XSS** neutralisé (échappement React, aucune insertion HTML brute).
 - **Fichiers téléversés** : type + taille validés, noms aléatoires, service contrôlé.
 - Aucun secret dans le code source : tout passe par `.env` (`SESSION_SECRET`, `DATABASE_URL`).
+- En production, l’application refuse de signer les sessions si `SESSION_SECRET` est absent ou fait
+  moins de 32 octets. Utilisez un secret aléatoire distinct par environnement.
 - Journalisation des connexions (date de dernière connexion par compte).
 
 ---
@@ -159,7 +159,7 @@ bun run dev          # http://localhost:3000
   (fichier JSON horodaté contenant toutes les tables).
 - **Restauration** : même page → *Restaurer une sauvegarde* → choisir le fichier JSON.
   L'opération est **transactionnelle** : en cas d'erreur, aucune donnée n'est perdue.
-- Sauvegarde fichier : copier `db/custom.db` (SQLite) ou utiliser `pg_dump` (PostgreSQL).
+- Sauvegarde base : `pg_dump` (PostgreSQL).
 
 ---
 
@@ -168,18 +168,29 @@ bun run dev          # http://localhost:3000
 ### Option recommandée : VPS / hébergement Node.js
 ```bash
 bun run build
-bun run start        # écoute sur le PORT (3000 par défaut)
+bun run start        # serveur autonome Next.js (PORT, 3000 par défaut)
 ```
-Placez l'application derrière Nginx/Caddy (HTTPS), avec :
-- `DATABASE_URL` pointant vers PostgreSQL (recommandé en production) ;
-- `SESSION_SECRET` fort et unique ;
-- sauvegardes régulières (§7).
+Configurez `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL` et `ADMIN_PASSWORD` avant le build et
+le démarrage. Appliquez le schéma puis exécutez le seed une première fois. Placez l’application
+derrière Caddy/Nginx en HTTPS. La configuration actuelle du dépôt écoute sur `:81` pour le staging ;
+remplacez-la par votre domaine avant le lancement public.
 
-### Option Vercel (frontend + API)
-- Importez le projet sur Vercel ;
-- Base de données : Neon / Supabase Postgres (définir `DATABASE_URL`) ;
-- Ajoutez les variables `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` ;
-- La base doit être migrée : `bunx prisma db push` depuis votre machine pointée sur la base distante.
+Sur un VPS, le dossier `data/uploads` contient les fichiers locaux et doit être conservé sur un volume
+persistant. Les téléversements de galerie sont réservés aux membres autorisés connectés à l’admin.
+
+### Déploiement Vercel
+1. Importez le dépôt GitHub dans Vercel.
+2. Reliez une base PostgreSQL managée et ajoutez `DATABASE_URL`.
+3. Créez deux Vercel Blob stores : un **public** pour les médias de galerie et un **privé** pour les CV.
+   Configurez `BLOB_PUBLIC_READ_WRITE_TOKEN` et `BLOB_PRIVATE_READ_WRITE_TOKEN`.
+4. Ajoutez `SESSION_SECRET` (au moins 32 octets aléatoires), `ADMIN_EMAIL` et `ADMIN_PASSWORD`
+   (12 caractères minimum) aux variables Vercel.
+5. Une seule fois, lancez `bun run db:push` puis `bun run db:seed` avec ces variables pointées vers
+   la base de production. Ne lancez pas le seed à chaque déploiement.
+
+Les photos et vidéos de galerie partent directement du navigateur vers Blob : les fonctions Vercel
+limitent la taille des requêtes reçues, tandis que les téléversements client Blob contournent cette
+limite. Les CV sont stockés dans le Blob privé et servis uniquement après autorisation.
 
 ### Publication Facebook (webhook facultatif)
 - URL de rappel : `https://votre-domaine/api/facebook/webhook`
@@ -196,4 +207,10 @@ Placez l'application derrière Nginx/Caddy (HTTPS), avec :
   + en-têtes de pages) ; l'administrateur peut en ajouter d'autres dans *Galerie*.
 - L'objectif de dons (10 000 USD par défaut), la présentation des besoins et la carte sont
   modifiables dans *Paramètres*.
-- Le mot de passe admin **sourire2026** est à changer après la première connexion.
+- Les fichiers de base locale et les téléversements sont exclus de Git.
+
+
+### Public contact details
+
+Set NEXT_PUBLIC_SITE_EMAIL, NEXT_PUBLIC_SITE_REPRESENTATIVE, NEXT_PUBLIC_SITE_WHATSAPP (comma-separated numbers), and NEXT_PUBLIC_SITE_FORM_WHATSAPP in Vercel. These values appear publicly on the site; they are kept out of the public source repository. Payment account details remain on the donation page.
+"# luvhes-famille-esengo243" 
