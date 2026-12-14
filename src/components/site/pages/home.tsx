@@ -294,7 +294,16 @@ function ActivitiesPreview() {
 /* ---------------- PHOTOS DU TERRAIN ---------------- */
 function TerrainPhotos() {
   const { data, isLoading } = usePublicData('gallery')
-  const items = (data?.items || []).filter((g) => g.mediaType !== 'VIDEO').slice(0, 6)
+  const savedItems = data?.items || []
+  const initialPhotos = [
+    { id: 'initial-foire', title: 'Foire communautaire — stand de l’organisation', mediaType: 'IMAGE', url: '/images/terrain/foire-communautaire.jpg' },
+    { id: 'initial-agriculture', title: 'Promotion de l’agriculture familiale', mediaType: 'IMAGE', url: '/images/terrain/agriculture-familiale.webp' },
+    { id: 'initial-education', title: 'Séance de formation communautaire', mediaType: 'IMAGE', url: '/images/terrain/education-communautaire.webp' },
+    { id: 'initial-assistance', title: 'Visite à domicile — soutien aux vulnérables', mediaType: 'IMAGE', url: '/images/terrain/visite-vulnerables-1.webp' },
+  ]
+  const items = (savedItems.length ? savedItems : initialPhotos)
+    .filter((g) => g.mediaType !== 'VIDEO')
+    .slice(0, 6)
   return (
     <section className="bg-white py-14 sm:py-20" aria-label="Photos du terrain">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">

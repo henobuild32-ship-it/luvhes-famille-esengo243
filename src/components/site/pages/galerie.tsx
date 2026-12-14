@@ -13,7 +13,14 @@ type Item = Record<string, unknown>
 
 export default function GaleriePage() {
   const { data, isLoading } = usePublicData('gallery')
-  const items = (data?.items || []) as Item[]
+  const savedItems = (data?.items || []) as Item[]
+  const initialPhotos: Item[] = [
+    { id: 'initial-foire', title: 'Foire communautaire — stand de l’organisation', caption: 'Échanges avec les familles et sensibilisation lors d’une foire communautaire.', album: 'Foire communautaire', mediaType: 'IMAGE', url: '/images/terrain/foire-communautaire.jpg' },
+    { id: 'initial-agriculture', title: 'Promotion de l’agriculture familiale', caption: 'Présentation de produits agricoles locaux.', album: 'Agriculture', mediaType: 'IMAGE', url: '/images/terrain/agriculture-familiale.webp' },
+    { id: 'initial-education', title: 'Séance de formation communautaire', caption: 'Séance d’apprentissage et de renforcement des capacités.', album: 'Éducation', mediaType: 'IMAGE', url: '/images/terrain/education-communautaire.webp' },
+    { id: 'initial-assistance', title: 'Visite à domicile — soutien aux vulnérables', caption: 'Visite à domicile et accompagnement de personnes vulnérables.', album: 'Assistance', mediaType: 'IMAGE', url: '/images/terrain/visite-vulnerables-1.webp' },
+  ]
+  const items = savedItems.length ? savedItems : initialPhotos
 
   const [album, setAlbum] = useState('ALL')
   const [lightbox, setLightbox] = useState<{ list: Item[]; index: number } | null>(null)
