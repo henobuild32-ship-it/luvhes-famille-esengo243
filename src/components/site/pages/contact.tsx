@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
 import { PageHero } from '@/components/site/ui'
 import { useStats } from '@/lib/client'
-import { SITE, waLink } from '@/lib/site'
+import { SITE, waLink, waMessageLink } from '@/lib/site'
 
 export default function ContactPage() {
   const { toast } = useToast()
@@ -21,6 +21,8 @@ export default function ContactPage() {
 
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [fallbackUrl, setFallbackUrl] = useState('')
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -29,6 +31,9 @@ export default function ContactPage() {
     const fd = new FormData(form)
     const name = String(fd.get('name') || '').trim()
     const message = String(fd.get('message') || '').trim()
+    const email = String(fd.get('email') || '').trim()
+    const phone = String(fd.get('phone') || '').trim()
+    const subject = String(fd.get('subject') || '').trim()
     if (name.length < 2 || message.length < 5) {
       toast({
         title: 'Champs incomplets',
@@ -44,23 +49,45 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
-          email: fd.get('email'),
-          phone: fd.get('phone'),
-          subject: fd.get('subject'),
+          email,
+          phone,
+          subject,
           message,
         }),
       })
       const json = (await res.json()) as { ok: boolean; error?: string }
       if (!json.ok) throw new Error(json.error || 'Envoi impossible.')
+      setSaved(true)
+      setFallbackUrl('')
       setDone(true)
-      toast({ title: 'Message envoyé !', description: 'Nous vous répondrons dans les meilleurs délais.' })
+      toast({ title: 'Message enregistré !', description: 'Nous vous répondrons dans les meilleurs délais.' })
       form.reset()
     } catch (err) {
-      toast({
-        title: 'Envoi impossible',
-        description: err instanceof Error ? err.message : 'Réessayez.',
-        variant: 'destructive',
-      })
+      const recipient = SITE.formWhatsapp || SITE.whatsapp[0] || ''
+      if (recipient) {
+        const fallbackMessage = [
+          '*MESSAGE DE CONTACT*',
+          `Nom : ${name}`,
+          email ? `E-mail : ${email}` : null,
+          phone ? `Téléphone : ${phone}` : null,
+          subject ? `Sujet : ${subject}` : null,
+          '',
+          message,
+        ].filter((line) => line !== null).join('\\n')
+        setFallbackUrl(waMessageLink(recipient, fallbackMessage))
+        setSaved(false)
+        setDone(true)
+        toast({
+          title: 'Message prêt dans WhatsApp',
+          description: 'La sauvegarde en ligne est indisponible. Appuyez sur le bouton WhatsApp pour envoyer votre message.',
+        })
+      } else {
+        toast({
+          title: 'Envoi impossible',
+          description: err instanceof Error ? err.message : 'Réessayez.',
+          variant: 'destructive',
+        })
+      }
     } finally {
       setSubmitting(false)
     }
@@ -157,15 +184,28 @@ export default function ContactPage() {
             <div className="space-y-8 lg:col-span-3">
               {done ? (
                 <div className="rounded-3xl bg-green-50 p-10 text-center ring-1 ring-green-200 anim-scale-in">
-                  <CheckCircle2 className="mx-auto h-14 w-14 text-green-600" />
-                  <h2 className="mt-4 text-xl font-black text-[#14213d]">Message bien reçu !</h2>
+                  {saved ? <CheckCircle2 className="mx-auto h-14 w-14 text-green-600" /> : <Send className="mx-auto h-12 w-12 text-green-600" />}
+                  <h2 className="mt-4 text-xl font-black text-[#14213d]">
+                    {saved ? 'Message bien reçu !' : 'Finalisez votre message dans WhatsApp'}
+                  </h2>
                   <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600">
-                    Votre message a été enregistré et sera traité par notre équipe. Merci de nous
-                    avoir écrit.
+                    {saved
+                      ? 'Votre message a été enregistré et sera traité par notre équipe. Merci de nous avoir écrit.'
+                      : 'La sauvegarde en ligne est momentanément indisponible. Votre message est prêt; validez son envoi dans WhatsApp.'}
                   </p>
+                  {!saved && fallbackUrl && (
+                    <a
+                      href={fallbackUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 py-3 text-sm font-bold text-white hover:bg-[#1eb857]"
+                    >
+                      <Send className="h-4 w-4" /> Envoyer via WhatsApp
+                    </a>
+                  )}
                   <Button
                     variant="outline"
-                    onClick={() => setDone(false)}
+                    onClick={() => { setDone(false); setSaved(false); setFallbackUrl('') }}
                     className="mt-6 rounded-full border-green-300 text-green-700 hover:bg-green-100"
                   >
                     Écrire un autre message
