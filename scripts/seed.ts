@@ -394,6 +394,9 @@ async function main() {
     if (!found) {
       await db.project.create({ data: { ...p, published: true } })
       console.log(`  ✔ Projet (${p.status}) : ${p.title}`)
+    } else if (found.images !== p.images) {
+      // Met à jour les chemins des visuels optimisés.
+      await db.project.update({ where: { id: found.id }, data: { images: p.images } })
     }
   }
 
@@ -403,6 +406,9 @@ async function main() {
     if (!found) {
       await db.activity.create({ data: { ...a, published: true } })
       console.log(`  ✔ Activité : ${a.title}`)
+    } else if (found.images !== a.images) {
+      // Met à jour les chemins des visuels optimisés.
+      await db.activity.update({ where: { id: found.id }, data: { images: a.images } })
     }
   }
 
@@ -411,10 +417,16 @@ async function main() {
 
   // 8. Galerie : les photographies réelles du terrain
   for (const g of GALLERY) {
-    const found = await db.galleryItem.findFirst({ where: { url: g.url } })
+    // Recherche par titre pour corriger les anciennes URL sans créer de doublons.
+    const found = await db.galleryItem.findFirst({ where: { title: g.title } })
     if (!found) {
       await db.galleryItem.create({ data: { ...g, mediaType: 'IMAGE', published: true } })
       console.log(`  ✔ Photo galerie : ${g.title}`)
+    } else if (found.url !== g.url) {
+      await db.galleryItem.update({
+        where: { id: found.id },
+        data: { ...g, mediaType: 'IMAGE', published: true },
+      })
     }
   }
 
