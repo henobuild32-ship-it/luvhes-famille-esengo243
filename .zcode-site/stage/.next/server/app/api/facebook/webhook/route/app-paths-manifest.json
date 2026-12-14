@@ -1,0 +1,3 @@
+{
+  "/api/facebook/webhook/route": "app/api/facebook/webhook/route.js"
+}
