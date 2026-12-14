@@ -73,7 +73,7 @@ export default function ContactPage() {
           subject ? `Sujet : ${subject}` : null,
           '',
           message,
-        ].filter((line) => line !== null).join('\\n')
+        ].filter((line) => line !== null).join('\n')
         setFallbackUrl(waMessageLink(recipient, fallbackMessage))
         setSaved(false)
         setDone(true)
