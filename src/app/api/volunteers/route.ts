@@ -37,8 +37,10 @@ export async function POST(req: NextRequest) {
           'application/msword',
           'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         ]
-        if (!allowed.includes(cv.type) || cv.size > 8 * 1024 * 1024) {
-          return fail('CV invalide (PDF ou Word, 8 Mo maximum).')
+        // Keep the multipart body below Vercel's function request limit.
+        const maxCvBytes = process.env.VERCEL === '1' ? 3 * 1024 * 1024 : 8 * 1024 * 1024
+        if (!allowed.includes(cv.type) || cv.size > maxCvBytes) {
+          return fail(`CV invalide (PDF ou Word, ${maxCvBytes / 1024 / 1024} Mo maximum).`)
         }
         cvFile = await saveCv(cv)
         if (!cvFile) return fail('Impossible d’enregistrer le CV. Réessayez.', 500)
@@ -88,10 +90,32 @@ export async function POST(req: NextRequest) {
 
 async function saveCv(file: File): Promise<string | null> {
   try {
-    await mkdir(UPLOAD_DIR, { recursive: true })
     const ext = path.extname(file.name).toLowerCase().slice(0, 10)
     const safeExt = ['.pdf', '.doc', '.docx'].includes(ext) ? ext : '.pdf'
     const name = `cv-${crypto.randomUUID()}${safeExt}`
+    if (process.env.VERCEL === '1') {
+      const baseUrl = process.env.SUPABASE_URL?.replace(/\/$/, '')
+      const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
+      const bucket = process.env.SUPABASE_PRIVATE_BUCKET || 'luvhes-prive'
+      if (!baseUrl || !key) return null
+      const response = await fetch(
+        `${baseUrl}/storage/v1/object/${encodeURIComponent(bucket)}/cv/${encodeURIComponent(name)}`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: key,
+            ...(key.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${key}` }),
+            'Content-Type': file.type,
+            'x-upsert': 'false',
+          },
+          body: Buffer.from(await file.arrayBuffer()),
+          cache: 'no-store',
+        },
+      )
+      if (!response.ok) return null
+      return `/api/files/${name}`
+    }
+    await mkdir(UPLOAD_DIR, { recursive: true })
     await writeFile(path.join(UPLOAD_DIR, name), Buffer.from(await file.arrayBuffer()))
     return `/api/files/${name}`
   } catch {

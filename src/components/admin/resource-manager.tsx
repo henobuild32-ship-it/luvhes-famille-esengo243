@@ -109,7 +109,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
 
   if (!config) return null
 
-  const submitForm = async (e: React.FormEvent<HTMLFormElement>, item: Item | null) => {
+  const submitForm = async (e: React.FormEvent<HTMLFormElement>, item: Item | null, detectedMediaType?: string) => {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     const payload: Record<string, unknown> = {}
@@ -128,6 +128,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
           payload[f.name] = String(fd.get(f.name) ?? '')
       }
     }
+    if (resource === 'gallery' && detectedMediaType) payload.mediaType = detectedMediaType
     try {
       await save.mutateAsync(payload)
       setEditing(null)
@@ -158,8 +159,10 @@ export default function ResourceManager({ resource }: { resource: string }) {
     }
   }
 
-  const FormDialog = ({ item, open, onClose }: { item: Item | null; open: boolean; onClose: () => void }) => (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+  const FormDialog = ({ item, open, onClose }: { item: Item | null; open: boolean; onClose: () => void }) => {
+    const [detectedMediaType, setDetectedMediaType] = useState<string | undefined>(undefined)
+    return (
+      <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto nice-scroll">
         <DialogHeader>
           <DialogTitle className="text-left">
@@ -169,9 +172,14 @@ export default function ResourceManager({ resource }: { resource: string }) {
             Les champs marqués * sont obligatoires. Enregistrez pour publier les modifications sur le site.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={(e) => submitForm(e, item)} className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={(e) => submitForm(e, item, detectedMediaType)} className="grid gap-4 sm:grid-cols-2">
           {config.fields.map((f) => (
-            <FieldInput key={f.name} field={f} item={item} />
+            <FieldInput
+              key={f.name}
+              field={f}
+              item={item}
+              onMediaTypeChange={f.name === 'url' && resource === 'gallery' ? setDetectedMediaType : undefined}
+            />
           ))}
           <div className="col-span-full flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={onClose} className="rounded-full">
@@ -184,8 +192,9 @@ export default function ResourceManager({ resource }: { resource: string }) {
           </div>
         </form>
       </DialogContent>
-    </Dialog>
-  )
+      </Dialog>
+    )
+  }
 
   return (
     <div>
@@ -361,7 +370,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
 
 /* ---------------- Champ de formulaire générique ---------------- */
 
-function FieldInput({ field, item }: { field: FieldDef; item: Item | null }) {
+function FieldInput({ field, item, onMediaTypeChange }: { field: FieldDef; item: Item | null; onMediaTypeChange?: (type: string) => void }) {
   const value = item ? item[field.name] : undefined
   const isEditingMedia = field.type === 'media'
   const isSingleMedia = field.name === 'logo' || field.name === 'photo' || field.name === 'url' || field.name === 'file'
@@ -386,6 +395,7 @@ function FieldInput({ field, item }: { field: FieldDef; item: Item | null }) {
     setUploading(true)
     try {
       const res = await uploadFile(file)
+      if (res.mediaType) onMediaTypeChange?.(res.mediaType)
       setMediaList((prev) => {
         if (isSingleMedia) {
           return [res.url]
@@ -501,7 +511,9 @@ function FieldInput({ field, item }: { field: FieldDef; item: Item | null }) {
           <div className="space-y-2">
             {mediaList.map((url, i) => (
               <div key={i} className="flex items-center gap-2 rounded-xl bg-white p-2 ring-1 ring-slate-200">
-                {/\.(jpg|jpeg|png|webp|gif)$/i.test(url) || url.startsWith('/api/files/') ? (
+                { /\.(mp4|webm|mov)$/i.test(url) ? (
+                  <video src={url} className="h-10 w-10 rounded-lg object-cover" muted preload="metadata" />
+                ) : /\.(jpg|jpeg|png|webp|gif)$/i.test(url) || (url.startsWith('/api/files/') && field.name !== 'file' && field.name !== 'documents') ? (
                   <img src={url} alt="" className="h-10 w-10 rounded-lg object-cover" />
                 ) : (
                   <FileText className="h-5 w-5 shrink-0 text-slate-400" />
@@ -533,7 +545,9 @@ function FieldInput({ field, item }: { field: FieldDef; item: Item | null }) {
                 <input
                   type="file"
                   className="sr-only"
-                  accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.doc,.docx,.xls,.xlsx"
+                  accept={field.name === 'url'
+                    ? 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm'
+                    : 'image/jpeg,image/png,image/webp,image/gif,application/pdf,.doc,.docx,.xls,.xlsx'}
                   onChange={(e) => {
                     const f = e.target.files?.[0]
                     if (f) doUpload(f)

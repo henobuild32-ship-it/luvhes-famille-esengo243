@@ -66,7 +66,7 @@ export function str(v: unknown, max = 5000): string | null {
   return s ? s.slice(0, max) : null
 }
 
-/** Convertit un tableau d'URLs en chaîne JSON pour SQLite. */
+/** Convertit un tableau d'URLs en chaîne JSON pour la base PostgreSQL. */
 export function toMediaJson(v: unknown): string {
   if (Array.isArray(v)) return JSON.stringify(v.filter((x) => typeof x === 'string').slice(0, 20))
   if (typeof v === 'string' && v.trim().startsWith('[')) return v

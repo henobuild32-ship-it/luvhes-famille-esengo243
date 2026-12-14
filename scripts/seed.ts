@@ -17,8 +17,8 @@ function hashPassword(password: string): string {
   return `scrypt$${salt}$${hash}`
 }
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@luvhes.org'
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'sourire2026'
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || ''
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
 
 const DOMAINS = [
   {
@@ -123,7 +123,7 @@ const PROJECTS = [
     progress: 100,
     partners: 'Écoles partenaires du quartier, parents d’élèves, membres bienfaiteurs',
     status: 'TERMINE',
-    images: JSON.stringify(['/images/terrain/education-communautaire.png']),
+    images: JSON.stringify(['/images/terrain/education-communautaire.webp']),
   },
   {
     title: 'Distributions alimentaires d’urgence aux familles en détresse',
@@ -139,7 +139,7 @@ const PROJECTS = [
     progress: 100,
     partners: 'Chefs de quartier, commerçants locaux, donateurs individuels',
     status: 'TERMINE',
-    images: JSON.stringify(['/images/terrain/visite-vulnerables-1.png']),
+    images: JSON.stringify(['/images/terrain/visite-vulnerables-1.webp']),
   },
   {
     title: 'Foire communautaire de promotion de l’agriculture familiale',
@@ -155,7 +155,7 @@ const PROJECTS = [
     progress: 100,
     partners: 'Coopérative maraîchère locale, autorité locale du quartier, foire communautaire',
     status: 'TERMINE',
-    images: JSON.stringify(['/images/terrain/foire-communautaire.jpg', '/images/terrain/agriculture-familiale.png']),
+    images: JSON.stringify(['/images/terrain/foire-communautaire.jpg', '/images/terrain/agriculture-familiale.webp']),
   },
   {
     title: 'Visites à domicile et assistance aux personnes vulnérables',
@@ -171,7 +171,7 @@ const PROJECTS = [
     progress: 65,
     partners: 'Bénévoles de l’organisation, leaders religieux, centre de santé du quartier',
     status: 'EN_COURS',
-    images: JSON.stringify(['/images/terrain/visite-vulnerables-1.png']),
+    images: JSON.stringify(['/images/terrain/visite-vulnerables-1.webp']),
   },
   {
     title: 'Sessions de formation et alphabétisation des femmes',
@@ -187,7 +187,7 @@ const PROJECTS = [
     progress: 40,
     partners: 'Formatrices bénévoles, salle communautaire, groupements de femmes',
     status: 'EN_COURS',
-    images: JSON.stringify(['/images/terrain/education-communautaire.png']),
+    images: JSON.stringify(['/images/terrain/education-communautaire.webp']),
   },
   {
     title: 'Maraîchage familial pour la sécurité alimentaire',
@@ -203,7 +203,7 @@ const PROJECTS = [
     progress: 10,
     partners: 'Coopérative maraîchère locale, agronome bénévole',
     status: 'PREPARATION',
-    images: JSON.stringify(['/images/terrain/agriculture-familiale.png']),
+    images: JSON.stringify(['/images/terrain/agriculture-familiale.webp']),
   },
 ]
 
@@ -219,7 +219,7 @@ const ACTIVITIES = [
       'Journée de promotion des produits agricoles locaux sous chapiteau : stands de légumes et tubercules, échanges avec les familles paysannes et sensibilisation à l’alimentation locale.',
     people: 'Familles paysannes, commerçants locaux, femmes et jeunes du quartier',
     results: 'Plusieurs producteurs ont exposé et vendu leurs récoltes ; forte participation des femmes du quartier.',
-    images: JSON.stringify(['/images/terrain/agriculture-familiale.png']),
+    images: JSON.stringify(['/images/terrain/agriculture-familiale.webp']),
   },
   {
     title: 'Remise de kits scolaires aux orphelins et enfants vulnérables',
@@ -229,7 +229,7 @@ const ACTIVITIES = [
       'Cérémonie de remise de kits scolaires complets aux orphelins et enfants issus de familles très démunies, en présence des parents et des enseignants.',
     people: 'Orphelins et enfants vulnérables scolarisés, parents d’élèves',
     results: 'Kits scolaires remis ; engagement des parents pour le suivi de l’assiduité.',
-    images: JSON.stringify(['/images/terrain/education-communautaire.png']),
+    images: JSON.stringify(['/images/terrain/education-communautaire.webp']),
   },
   {
     title: 'Visites à domicile des personnes âgées et vulnérables',
@@ -239,7 +239,7 @@ const ACTIVITIES = [
       'Journée de visites à domicile : écoute, accompagnement et remise d’un appui matériel (vivres, savons, habits) à des personnes âgées et des ménages vulnérables.',
     people: 'Personnes âgées, personnes vivant avec un handicap, ménages vulnérables',
     results: 'Besoins réels évalués à domicile ; appuis remis ; suivi programmé.',
-    images: JSON.stringify(['/images/terrain/visite-vulnerables-1.png']),
+    images: JSON.stringify(['/images/terrain/visite-vulnerables-1.webp']),
   },
   {
     title: 'Session de formation communautaire',
@@ -249,7 +249,7 @@ const ACTIVITIES = [
       'Séance de formation et de renforcement des capacités animée par l’équipe : gestion d’une petite activité génératrice de revenus et éducation financière de base.',
     people: 'Femmes entrepreneures, jeunes du quartier, bénévoles',
     results: 'Participantes formées ; plans d’activité individuels rédigés.',
-    images: JSON.stringify(['/images/terrain/education-communautaire.png']),
+    images: JSON.stringify(['/images/terrain/education-communautaire.webp']),
   },
   {
     title: 'Sensibilisation à l’hygiène et à la santé familiale',
@@ -269,7 +269,7 @@ const ACTIVITIES = [
       'Rencontre conviviale avec les familles qui accueillent des orphelins : partage, écoute et remise d’un soutien alimentaire et moral.',
     people: 'Familles d’accueil, orphelins et enfants confiés, bénévoles',
     results: 'Familles encouragées ; besoins enregistrés pour un suivi continu.',
-    images: JSON.stringify(['/images/terrain/visite-vulnerables-1.png']),
+    images: JSON.stringify(['/images/terrain/visite-vulnerables-1.webp']),
   },
 ]
 
@@ -295,7 +295,7 @@ const GALLERY = [
     caption:
       'Présentation de produits agricoles locaux ( légumes, tubercules et récoltes des champs) lors d’une journée de promotion de l’agriculture familiale.',
     album: 'Agriculture',
-    url: '/images/terrain/agriculture-familiale.png',
+    url: '/images/terrain/agriculture-familiale.webp',
     order: 2,
   },
   {
@@ -303,7 +303,7 @@ const GALLERY = [
     caption:
       'Séance d’apprentissage et de renforcement des capacités animée par l’équipe au sein de notre salle communautaire.',
     album: 'Éducation',
-    url: '/images/terrain/education-communautaire.png',
+    url: '/images/terrain/education-communautaire.webp',
     order: 3,
   },
   {
@@ -311,13 +311,20 @@ const GALLERY = [
     caption:
       'Visite à domicile : écoute, accompagnement et remise d’un appui matériel à des personnes vulnérables.',
     album: 'Assistance',
-    url: '/images/terrain/visite-vulnerables-1.png',
+    url: '/images/terrain/visite-vulnerables-1.webp',
     order: 4,
   },
 ]
 
 async function main() {
   console.log('→ Seed ONGD LUVHES FAMILLE ESENGO')
+
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    throw new Error('Définissez ADMIN_EMAIL et ADMIN_PASSWORD avant de lancer le seed.')
+  }
+  if (ADMIN_PASSWORD.length < 12) {
+    throw new Error('ADMIN_PASSWORD doit contenir au moins 12 caractères.')
+  }
 
   // 1. Super administrateur
   const existing = await db.user.findUnique({ where: { email: ADMIN_EMAIL } })

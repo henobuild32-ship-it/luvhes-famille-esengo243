@@ -159,10 +159,47 @@ export function useDeleteMutation(resource: string) {
   })
 }
 
-export async function uploadFile(file: File): Promise<{ url: string; name: string }> {
-  const form = new FormData()
-  form.append('file', file)
-  const res = await api.post<{ file: { url: string; name: string } }>('/api/admin/upload', form)
-  if (!res.ok) throw new Error(res.error || 'Téléversement impossible.')
-  return res.file
+export async function uploadFile(file: File): Promise<{ url: string; name: string; mediaType?: 'IMAGE' | 'VIDEO' | null }> {
+  let uploadable = file
+  if (file.type.startsWith('image/') && file.type !== 'image/gif' && file.type !== 'image/webp') {
+    try {
+      const bitmap = await createImageBitmap(file)
+      const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+      const context = canvas.getContext('2d')
+      if (context) {
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+        const optimized = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82))
+        if (optimized) {
+          const baseName = file.name.replace(/\.[^.]+$/, '')
+          uploadable = new File([optimized], `${baseName}.webp`, { type: 'image/webp' })
+        }
+      }
+      bitmap.close()
+    } catch {
+      // Garde le fichier source si le navigateur ne sait pas le décoder.
+    }
+  }
+
+  const signed = await api.post<{
+    upload: { path: string; token: string; uploadUrl: string; publicUrl: string; contentType: string }
+  }>('/api/admin/upload', { contentType: uploadable.type, size: uploadable.size })
+  if (!signed.ok) throw new Error(signed.error || 'Préparation du téléversement impossible.')
+
+  const response = await fetch(signed.upload.uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': uploadable.type, 'x-upsert': 'false' },
+    body: uploadable,
+  })
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({})) as { message?: string }
+    throw new Error(detail.message || 'Supabase n’a pas accepté le fichier. Vérifiez la taille maximale du bucket et ses règles CORS.')
+  }
+  return {
+    url: signed.upload.publicUrl,
+    name: signed.upload.path,
+    mediaType: uploadable.type.startsWith('video/') ? 'VIDEO' : 'IMAGE',
+  }
 }

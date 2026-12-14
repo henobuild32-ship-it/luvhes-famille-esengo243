@@ -1,15 +1,15 @@
 // ============================================================
 // ONGD LUVHES FAMILLE ESENGO — Schéma de base de données
-// Prisma ORM — SQLite (prod : il suffit de changer provider en
-// "postgresql" + DATABASE_URL, cf. README)
+// Prisma ORM — PostgreSQL pour les environnements partagés et Vercel.
 // ============================================================
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ---------- Utilisateurs & sécurité ----------

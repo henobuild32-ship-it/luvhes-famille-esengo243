@@ -14,8 +14,11 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 jours
 
 function sessionSecret(): string {
   const secret = process.env.SESSION_SECRET
-  if (secret && secret.length >= 16) return secret
-  // En dev sans .env : secret dérivé local (voir .env.example pour la prod)
+  if (secret && Buffer.byteLength(secret, 'utf8') >= 32) return secret
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET doit contenir au moins 32 octets en production.')
+  }
+  // En développement uniquement, secret local déterministe.
   return crypto
     .createHash('sha256')
     .update(`luvhes-fallback-${process.env.DATABASE_URL || 'dev'}`)

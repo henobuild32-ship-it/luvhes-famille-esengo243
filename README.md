@@ -38,9 +38,10 @@ présentation d'une ONG en République Démocratique du Congo.
   Excel/CSV (compatible accents), sauvegarde et restauration complète de la base (JSON).
 - **Connexion Facebook** : les publications de la page officielle apparaissent automatiquement
   dans « Actualités » (jeton configuré ici uniquement — jamais visible côté public).
-- **Téléversement depuis l’administration** : photos JPG/PNG/WebP converties en WebP (max. 1920 px),
-  GIF conservés, vidéos MP4/WebM (100 Mo max.) et documents PDF/Word/Excel (10 Mo max.).
+- **Téléversement depuis l’administration** : photos JPG/PNG/WebP optimisées en WebP (max. 1920 px),
+  GIF conservés, vidéos MP4/WebM (50 Mo max.) envoyées directement dans Supabase Storage.
   Les médias apparaissent dans la galerie après enregistrement et publication de leur fiche.
+  Les CV sont enregistrés dans un bucket privé séparé.
 
 ---
 
@@ -170,27 +171,30 @@ bun run dev          # http://localhost:3000
 bun run build
 bun run start        # serveur autonome Next.js (PORT, 3000 par défaut)
 ```
-Configurez `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL` et `ADMIN_PASSWORD` avant le build et
-le démarrage. Appliquez le schéma puis exécutez le seed une première fois. Placez l’application
-derrière Caddy/Nginx en HTTPS. La configuration actuelle du dépôt écoute sur `:81` pour le staging ;
-remplacez-la par votre domaine avant le lancement public.
+Configurez les variables de `.env.example` avant le build et le démarrage. Appliquez le schéma puis
+exécutez le seed une première fois. Placez l’application derrière Caddy/Nginx en HTTPS.
 
 Sur un VPS, le dossier `data/uploads` contient les fichiers locaux et doit être conservé sur un volume
 persistant. Les téléversements de galerie sont réservés aux membres autorisés connectés à l’admin.
 
-### Déploiement Vercel
-1. Importez le dépôt GitHub dans Vercel.
-2. Reliez une base PostgreSQL managée et ajoutez `DATABASE_URL`.
-3. Créez deux Vercel Blob stores : un **public** pour les médias de galerie et un **privé** pour les CV.
-   Configurez `BLOB_PUBLIC_READ_WRITE_TOKEN` et `BLOB_PRIVATE_READ_WRITE_TOKEN`.
-4. Ajoutez `SESSION_SECRET` (au moins 32 octets aléatoires), `ADMIN_EMAIL` et `ADMIN_PASSWORD`
-   (12 caractères minimum) aux variables Vercel.
-5. Une seule fois, lancez `bun run db:push` puis `bun run db:seed` avec ces variables pointées vers
-   la base de production. Ne lancez pas le seed à chaque déploiement.
-
-Les photos et vidéos de galerie partent directement du navigateur vers Blob : les fonctions Vercel
-limitent la taille des requêtes reçues, tandis que les téléversements client Blob contournent cette
-limite. Les CV sont stockés dans le Blob privé et servis uniquement après autorisation.
+### Déploiement Vercel + Supabase
+1. Dans Supabase, récupérez les deux URL PostgreSQL depuis **Connect** : URL transactionnelle
+   (port `6543`, avec `pgbouncer=true`) pour `DATABASE_URL`, URL de session (port `5432`) pour
+   `DIRECT_URL`.
+2. Créez ou vérifiez un bucket public `depot-luvhes` pour les images et vidéos (types JPG, PNG,
+   WebP, GIF, MP4 et WebM ; 10 Mo par image, 50 Mo par vidéo). Un nom de bucket ne peut pas contenir
+   d’espace ; si l’identifiant du bucket existant diffère, inscrivez son identifiant exact dans
+   `SUPABASE_STORAGE_BUCKET`.
+3. Créez le bucket `luvhes-prive` en mode privé pour les CV. Ne rendez jamais ce bucket public.
+4. Ajoutez dans les variables Vercel : `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`,
+   `SUPABASE_STORAGE_BUCKET`, `SUPABASE_PRIVATE_BUCKET`, `SUPABASE_SECRET_KEY` et `SESSION_SECRET`.
+   La clé Supabase secrète ne doit jamais porter le préfixe `NEXT_PUBLIC_` ni être publiée.
+5. En local, ajoutez également `ADMIN_EMAIL` et `ADMIN_PASSWORD` (12 caractères minimum), puis
+   exécutez une seule fois `bun run db:push` et `bun run db:seed` contre la base Supabase de
+   production. Le seed crée le compte super administrateur et les photos initiales ; il ne réinitialise
+   pas un compte existant. Ne lancez pas le seed à chaque déploiement.
+6. Déployez `main` sur Vercel. Les ajouts de la galerie partent directement du navigateur vers
+   Supabase grâce à une URL temporaire créée après vérification de la session administrateur.
 
 ### Publication Facebook (webhook facultatif)
 - URL de rappel : `https://votre-domaine/api/facebook/webhook`
