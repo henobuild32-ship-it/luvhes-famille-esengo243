@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PageHero } from '@/components/site/ui'
+import { usePublicData } from '@/lib/client'
 import { SITE, waMessageLink } from '@/lib/site'
 
 const PARTNERSHIP_TYPES = [
@@ -25,6 +26,15 @@ const PARTNERSHIP_TYPES = [
 ]
 
 export default function PartenairesPage() {
+  const { data: partnersData, isLoading: partnersLoading } = usePublicData('partners')
+  const partners = (partnersData?.items ?? []) as Array<{
+    id?: string
+    name?: string
+    description?: string | null
+    logo?: string | null
+    website?: string | null
+    type?: string
+  }>
   const [type, setType] = useState('Institutionnel')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
@@ -89,6 +99,55 @@ export default function PartenairesPage() {
         subtitle="Vous êtes une institution, une ONG, une entreprise ou un particulier qui souhaite accompagner les familles congolaises ? Construisons ensemble un partenariat utile et transparent."
         image="/images/terrain/foire-communautaire.jpg"
       />
+
+      {/* ------- Partenaires publiés depuis l'administration ------- */}
+      <section id="nos-partenaires" className="bg-slate-50 py-12 sm:py-16" aria-label="Nos partenaires">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mx-auto mb-8 max-w-2xl text-center">
+            <h2 className="text-2xl font-black text-[#14213d] sm:text-3xl">Nos partenaires</h2>
+            <p className="mt-3 text-slate-600">
+              Les partenaires publiés par l’administration apparaissent ici.
+            </p>
+          </div>
+          {partnersLoading ? (
+            <div className="flex items-center justify-center gap-2 py-10 text-slate-500">
+              <Loader2 className="h-5 w-5 animate-spin" /> Chargement des partenaires…
+            </div>
+          ) : partners.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {partners.map((partner, index) => {
+                const website = String(partner.website || '')
+                const safeWebsite = /^https?:\/\//i.test(website) ? website : ''
+                return (
+                  <article key={partner.id || `${partner.name || 'partner'}-${index}`} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                    {partner.logo ? (
+                      <img src={partner.logo} alt={partner.name || 'Logo partenaire'} className="mb-4 h-16 max-w-40 object-contain" loading="lazy" />
+                    ) : (
+                      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-[#c8102e]">
+                        <HeartHandshake className="h-8 w-8" />
+                      </div>
+                    )}
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#c8102e]">{partner.type || 'Partenaire'}</p>
+                    <h3 className="mt-1 text-lg font-extrabold text-[#14213d]">{partner.name || 'Partenaire'}</h3>
+                    {partner.description && <p className="mt-2 text-sm leading-relaxed text-slate-600">{partner.description}</p>}
+                    {safeWebsite && (
+                      <a href={safeWebsite} target="_blank" rel="noreferrer" className="mt-4 inline-flex text-sm font-bold text-blue-700 hover:underline">
+                        Visiter le site du partenaire
+                      </a>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          ) : (
+            <div className="mx-auto max-w-2xl rounded-2xl bg-white p-6 text-center ring-1 ring-slate-200">
+              <HeartHandshake className="mx-auto h-8 w-8 text-[#c8102e]" />
+              <p className="mt-3 font-bold text-[#14213d]">Aucun partenaire publié pour le moment.</p>
+              <p className="mt-1 text-sm text-slate-600">Ajoutez les partenaires dans l’administration; ils apparaîtront ici après publication.</p>
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* ------- Devenir partenaire : formulaire envoyé par WhatsApp ------- */}
       <section id="devenir-partenaire" className="bg-white py-14 sm:py-20" aria-label="Devenir partenaire">
